@@ -1,0 +1,85 @@
+const OrderInformation = ({ form, handleChange }) => {
+  return (
+    <section className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+      <h2 className="text-lg font-semibold mb-5">Order Information</h2>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {/* Marketplace */}
+        <div>
+          <label className="block text-sm font-medium mb-2">
+            Select Marketplace *
+          </label>
+
+          <select
+            name="platform"
+            value={form.platform}
+            onChange={handleChange}
+            required
+            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="Shopify">Shopify</option>
+            <option value="Amazon">Amazon</option>
+            <option value="Flipkart">Flipkart</option>
+            <option value="Myntra">Myntra</option>
+            <option value="Meesho">Meesho</option>
+            <option value="Ajio">Ajio</option>
+            <option value="JioMart">JioMart</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        {/* Order ID */}
+        <div>
+          <label className="block text-sm font-medium mb-2">
+            Marketplace Order ID *
+          </label>
+
+          <input
+            type="text"
+            name="orderId"
+            value={form.orderId}
+            onChange={handleChange}
+            required
+            placeholder="Enter marketplace order ID"
+            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        {/* Order Date */}
+        <div>
+          <label className="block text-sm font-medium mb-2">Order Date *</label>
+
+          <input
+            type="date"
+            name="orderDate"
+            value={form.orderDate}
+            onChange={handleChange}
+            required
+            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        {/* Order Status */}
+        <div>
+          <label className="block text-sm font-medium mb-2">Order Status</label>
+
+          <select
+            name="orderStatus"
+            value={form.orderStatus}
+            onChange={handleChange}
+            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="New">New</option>
+            <option value="Processing">Processing</option>
+            <option value="Shipped">Shipped</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+            <option value="Returned">Returned</option>
+          </select>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default OrderInformation;

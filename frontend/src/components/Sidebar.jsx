@@ -16,6 +16,7 @@ import {
   FaShoppingBag,
   FaMoneyBillWave,
 } from "react-icons/fa";
+import { FaFileCirclePlus } from "react-icons/fa6";
 
 import { FaBoxesStacked } from "react-icons/fa6";
 import logo from "../assets/ARM_logo.png";
@@ -751,6 +752,40 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, collapsed, setCollapsed }) => {
               `}
             >
               Inventory
+            </span>
+          </NavLink>
+
+          {/* Manual Order Entry */}
+
+          <NavLink
+            to="/manual-order-entry"
+            title={collapsed ? "Manual Order Entry" : ""}
+            className={navClass}
+          >
+            <span
+              className={`
+      w-[30px]
+      h-[30px]
+      flex
+      items-center
+      justify-center
+      rounded-[9px]
+      shrink-0
+      ${collapsed ? "" : "bg-[#1B222D]"}
+    `}
+            >
+              <FaFileCirclePlus size={14} />
+            </span>
+
+            <span
+              className={`
+      text-[13px]
+      font-medium
+      whitespace-nowrap
+      ${collapsed ? "md:hidden" : ""}
+    `}
+            >
+              Manual Order Entry
             </span>
           </NavLink>
 
