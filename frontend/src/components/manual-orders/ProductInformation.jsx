@@ -81,7 +81,7 @@ const ProductInformation = ({
 
             {/* Product Fields */}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-[2.5fr_1fr_1.2fr_1.2fr] gap-4 items-end">
               {/* Product Name */}
 
               <div>
@@ -92,13 +92,29 @@ const ProductInformation = ({
                 <select
                   name="productName"
                   value={item.productName}
-                  onChange={(e) => handleItemChange(index, e)}
+                  onChange={(e) => {
+                    const selectedProduct = products.find(
+                      (product) => product.productName === e.target.value,
+                    );
+
+                    handleItemChange(index, e);
+
+                    if (selectedProduct) {
+                      handleItemChange(index, {
+                        target: {
+                          name: "unitPrice",
+                          value:
+                            selectedProduct.price ??
+                            selectedProduct.sellingPrice ??
+                            "",
+                        },
+                      });
+                    }
+                  }}
                   required
                   className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500 bg-white"
                 >
-                  <option value="">
-                    {loadingProducts ? "Loading products..." : "Select product"}
-                  </option>
+                  <option value="">Select product</option>
 
                   {products.map((product) => (
                     <option key={product._id} value={product.productName}>
@@ -146,17 +162,27 @@ const ProductInformation = ({
                   className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
-            </div>
 
-            {/* Item Total */}
+              {/* Item Total */}
 
-            <div className="flex justify-end mt-4 pt-3 border-t">
-              <div className="text-right">
-                <p className="text-sm text-gray-500">Item Total</p>
+              <div className="flex justify-end mt-4">
+                <div className="w-full md:w-[250px]">
+                  <label className="block text-sm font-medium mb-2">
+                    Item Total (₹) *
+                  </label>
 
-                <p className="text-lg font-semibold text-green-600">
-                  ₹{itemTotal.toFixed(2)}
-                </p>
+                  <input
+                    type="number"
+                    name="itemTotal"
+                    min="0"
+                    step="0.01"
+                    value={item.itemTotal ?? ""}
+                    onChange={(e) => handleItemChange(index, e)}
+                    required
+                    placeholder="Enter item total"
+                    className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
               </div>
             </div>
           </div>

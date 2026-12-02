@@ -1,22 +1,18 @@
 const PaymentInformation = ({ form, handleChange }) => {
   return (
     <section className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-      <h2 className="text-lg font-semibold mb-5">
+      <h2 className="text-lg font-semibold mb-2">
         Payment & Shipping Information
       </h2>
 
       {/* PAYMENT DETAILS */}
 
-      <h3 className="font-medium text-gray-700 mb-4">Payment Details</h3>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         {/* Payment Method */}
-
         <div>
           <label className="block text-sm font-medium mb-2">
             Payment Method *
           </label>
-
           <select
             name="paymentMethod"
             value={form.paymentMethod}
@@ -30,12 +26,10 @@ const PaymentInformation = ({ form, handleChange }) => {
         </div>
 
         {/* Payment Status */}
-
         <div>
           <label className="block text-sm font-medium mb-2">
             Payment Status *
           </label>
-
           <select
             name="paymentStatus"
             value={form.paymentStatus}
@@ -46,64 +40,48 @@ const PaymentInformation = ({ form, handleChange }) => {
             <option value="Pending">Pending</option>
             <option value="Paid">Paid</option>
             <option value="Failed">Failed</option>
-            <option value="Refunded">Refunded</option>
           </select>
         </div>
-      </div>
 
-      {/* AMOUNT DETAILS */}
-
-      <h3 className="font-medium text-gray-700 mt-7 mb-4">Amount Details</h3>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {/* Shipping */}
-
+        {/* Shipping Charges */}
         <div>
           <label className="block text-sm font-medium mb-2">
             Shipping Charges (₹)
           </label>
-
           <input
             type="number"
             name="shippingCharge"
-            min="0"
-            step="0.01"
             value={form.shippingCharge}
             onChange={handleChange}
+            min="0"
             className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
         {/* Discount */}
-
         <div>
           <label className="block text-sm font-medium mb-2">Discount (₹)</label>
-
           <input
             type="number"
             name="discountAmount"
-            min="0"
-            step="0.01"
             value={form.discountAmount}
             onChange={handleChange}
+            min="0"
             className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
-        {/* Tax */}
-
+        {/* Tax Amount */}
         <div>
           <label className="block text-sm font-medium mb-2">
             Tax Amount (₹)
           </label>
-
           <input
             type="number"
             name="taxAmount"
-            min="0"
-            step="0.01"
             value={form.taxAmount}
             onChange={handleChange}
+            min="0"
             className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
@@ -115,7 +93,7 @@ const PaymentInformation = ({ form, handleChange }) => {
         Shipping & Tracking Details
       </h3>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
         {/* Courier */}
 
         <div>

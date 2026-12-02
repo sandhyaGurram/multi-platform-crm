@@ -3,13 +3,12 @@ const CustomerInformation = ({ form, handleChange }) => {
     <section className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
       <h2 className="text-lg font-semibold mb-5">Customer Information</h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Customer Name */}
         <div>
           <label className="block text-sm font-medium mb-2">
             Customer Name *
           </label>
-
           <input
             type="text"
             name="customerName"
@@ -26,9 +25,8 @@ const CustomerInformation = ({ form, handleChange }) => {
           <label className="block text-sm font-medium mb-2">
             Mobile Number
           </label>
-
           <input
-            type="tel"
+            type="text"
             name="customerPhone"
             value={form.customerPhone}
             onChange={handleChange}
@@ -37,12 +35,11 @@ const CustomerInformation = ({ form, handleChange }) => {
           />
         </div>
 
-        {/* Email */}
+        {/* Email Address */}
         <div>
           <label className="block text-sm font-medium mb-2">
             Email Address
           </label>
-
           <input
             type="email"
             name="customerEmail"
@@ -56,7 +53,6 @@ const CustomerInformation = ({ form, handleChange }) => {
         {/* Country */}
         <div>
           <label className="block text-sm font-medium mb-2">Country</label>
-
           <input
             type="text"
             name="country"
@@ -67,26 +63,9 @@ const CustomerInformation = ({ form, handleChange }) => {
           />
         </div>
 
-        {/* Address */}
-        <div className="md:col-span-2">
-          <label className="block text-sm font-medium mb-2">
-            Full Delivery Address
-          </label>
-
-          <textarea
-            name="customerAddress"
-            value={form.customerAddress}
-            onChange={handleChange}
-            rows={3}
-            placeholder="Enter complete delivery address"
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-          />
-        </div>
-
         {/* City */}
         <div>
           <label className="block text-sm font-medium mb-2">City</label>
-
           <input
             type="text"
             name="city"
@@ -100,7 +79,6 @@ const CustomerInformation = ({ form, handleChange }) => {
         {/* State */}
         <div>
           <label className="block text-sm font-medium mb-2">State</label>
-
           <input
             type="text"
             name="state"
@@ -114,7 +92,6 @@ const CustomerInformation = ({ form, handleChange }) => {
         {/* Pincode */}
         <div>
           <label className="block text-sm font-medium mb-2">Pincode</label>
-
           <input
             type="text"
             name="pincode"
@@ -122,6 +99,21 @@ const CustomerInformation = ({ form, handleChange }) => {
             onChange={handleChange}
             placeholder="Enter pincode"
             className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        {/* Full Delivery Address */}
+        <div className="md:col-span-3">
+          <label className="block text-sm font-medium mb-2">
+            Full Delivery Address
+          </label>
+          <textarea
+            name="customerAddress"
+            value={form.customerAddress}
+            onChange={handleChange}
+            rows="3"
+            placeholder="Enter complete delivery address"
+            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500 resize-none"
           />
         </div>
       </div>

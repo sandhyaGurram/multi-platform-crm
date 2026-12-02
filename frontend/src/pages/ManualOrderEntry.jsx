@@ -71,7 +71,27 @@ const ManualOrderEntry = () => {
     const { name, value } = e.target;
 
     setItems((prev) =>
-      prev.map((item, i) => (i === index ? { ...item, [name]: value } : item)),
+      prev.map((item, i) => {
+        if (i !== index) return item;
+
+        const updatedItem = {
+          ...item,
+          [name]: value,
+        };
+
+        // Calculate Item Total automatically
+        if (name === "quantity" || name === "unitPrice") {
+          const quantity = Number(name === "quantity" ? value : item.quantity);
+
+          const unitPrice = Number(
+            name === "unitPrice" ? value : item.unitPrice,
+          );
+
+          updatedItem.itemTotal = quantity * unitPrice;
+        }
+
+        return updatedItem;
+      }),
     );
   };
 
