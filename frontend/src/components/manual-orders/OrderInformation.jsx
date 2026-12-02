@@ -1,7 +1,9 @@
 const OrderInformation = ({ form, handleChange }) => {
   return (
-    <section className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-      <h2 className="text-lg font-semibold mb-5">Order Information</h2>
+    <section className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+      <h2 className="text-start text-lg font-semibold mb-5">
+        Order Information
+      </h2>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
         {/* Marketplace */}
@@ -15,7 +17,7 @@ const OrderInformation = ({ form, handleChange }) => {
             value={form.platform}
             onChange={handleChange}
             required
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="Shopify">Shopify</option>
             <option value="Amazon">Amazon</option>
@@ -41,7 +43,7 @@ const OrderInformation = ({ form, handleChange }) => {
             onChange={handleChange}
             required
             placeholder="Enter marketplace order ID"
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
@@ -55,7 +57,7 @@ const OrderInformation = ({ form, handleChange }) => {
             value={form.orderDate}
             onChange={handleChange}
             required
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
@@ -67,7 +69,7 @@ const OrderInformation = ({ form, handleChange }) => {
             name="orderStatus"
             value={form.orderStatus}
             onChange={handleChange}
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="New">New</option>
             <option value="Processing">Processing</option>

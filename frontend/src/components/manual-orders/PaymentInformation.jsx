@@ -1,13 +1,13 @@
 const PaymentInformation = ({ form, handleChange }) => {
   return (
-    <section className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-      <h2 className="text-lg font-semibold mb-2">
+    <section className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+      <h2 className="text-start text-lg font-semibold mb-2">
         Payment & Shipping Information
       </h2>
 
       {/* PAYMENT DETAILS */}
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
         {/* Payment Method */}
         <div>
           <label className="block text-sm font-medium mb-2">
@@ -18,7 +18,7 @@ const PaymentInformation = ({ form, handleChange }) => {
             value={form.paymentMethod}
             onChange={handleChange}
             required
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="COD">COD</option>
             <option value="Prepaid">Prepaid</option>
@@ -35,7 +35,7 @@ const PaymentInformation = ({ form, handleChange }) => {
             value={form.paymentStatus}
             onChange={handleChange}
             required
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="Pending">Pending</option>
             <option value="Paid">Paid</option>
@@ -54,7 +54,7 @@ const PaymentInformation = ({ form, handleChange }) => {
             value={form.shippingCharge}
             onChange={handleChange}
             min="0"
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
@@ -67,7 +67,7 @@ const PaymentInformation = ({ form, handleChange }) => {
             value={form.discountAmount}
             onChange={handleChange}
             min="0"
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
@@ -82,16 +82,10 @@ const PaymentInformation = ({ form, handleChange }) => {
             value={form.taxAmount}
             onChange={handleChange}
             min="0"
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
       </div>
-
-      {/* SHIPPING DETAILS */}
-
-      <h3 className="font-medium text-gray-700 mt-7 mb-4">
-        Shipping & Tracking Details
-      </h3>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
         {/* Courier */}
@@ -107,7 +101,7 @@ const PaymentInformation = ({ form, handleChange }) => {
             value={form.courierPartner}
             onChange={handleChange}
             placeholder="Enter courier partner"
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
@@ -122,7 +116,7 @@ const PaymentInformation = ({ form, handleChange }) => {
             value={form.trackingId}
             onChange={handleChange}
             placeholder="Enter tracking ID"
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
@@ -137,7 +131,7 @@ const PaymentInformation = ({ form, handleChange }) => {
             value={form.awbNumber}
             onChange={handleChange}
             placeholder="Enter AWB number"
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
@@ -152,7 +146,7 @@ const PaymentInformation = ({ form, handleChange }) => {
             value={form.trackingUrl}
             onChange={handleChange}
             placeholder="Enter tracking URL"
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
       </div>

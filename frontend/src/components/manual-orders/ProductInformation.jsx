@@ -41,9 +41,11 @@ const ProductInformation = ({
   }, []);
 
   return (
-    <section className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-      <div className="flex justify-between items-center mb-5">
-        <h2 className="text-lg font-semibold">Product Information</h2>
+    <section className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+      <div className="flex justify-between items-center mb-1">
+        <h2 className="text-start text-lg font-semibold">
+          Product Information
+        </h2>
 
         <button
           type="button"
@@ -112,7 +114,7 @@ const ProductInformation = ({
                     }
                   }}
                   required
-                  className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                  className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="">Select product</option>
 
@@ -139,7 +141,7 @@ const ProductInformation = ({
                   value={item.quantity}
                   onChange={(e) => handleItemChange(index, e)}
                   required
-                  className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -159,7 +161,7 @@ const ProductInformation = ({
                   onChange={(e) => handleItemChange(index, e)}
                   required
                   placeholder="Enter unit price"
-                  className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -180,7 +182,7 @@ const ProductInformation = ({
                     onChange={(e) => handleItemChange(index, e)}
                     required
                     placeholder="Enter item total"
-                    className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>

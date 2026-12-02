@@ -234,11 +234,6 @@ const ManualOrderEntry = () => {
           <h1 className="text-2xl font-bold text-gray-800">
             Manual Order Entry
           </h1>
-
-          <p className="text-gray-500 mt-1">
-            Enter marketplace orders manually. Each platform's orders are stored
-            separately.
-          </p>
         </div>
 
         {/* SUCCESS / ERROR MESSAGE */}

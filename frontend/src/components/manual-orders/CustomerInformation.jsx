@@ -1,9 +1,11 @@
 const CustomerInformation = ({ form, handleChange }) => {
   return (
-    <section className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-      <h2 className="text-lg font-semibold mb-5">Customer Information</h2>
+    <section className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+      <h2 className="text-start text-lg font-semibold mb-5">
+        Customer Information
+      </h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         {/* Customer Name */}
         <div>
           <label className="block text-sm font-medium mb-2">
@@ -16,7 +18,7 @@ const CustomerInformation = ({ form, handleChange }) => {
             onChange={handleChange}
             required
             placeholder="Enter customer name"
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
@@ -31,7 +33,7 @@ const CustomerInformation = ({ form, handleChange }) => {
             value={form.customerPhone}
             onChange={handleChange}
             placeholder="Enter mobile number"
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
@@ -46,7 +48,7 @@ const CustomerInformation = ({ form, handleChange }) => {
             value={form.customerEmail}
             onChange={handleChange}
             placeholder="Enter email address"
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
@@ -59,7 +61,7 @@ const CustomerInformation = ({ form, handleChange }) => {
             value={form.country}
             onChange={handleChange}
             placeholder="Enter country"
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
@@ -72,7 +74,7 @@ const CustomerInformation = ({ form, handleChange }) => {
             value={form.city}
             onChange={handleChange}
             placeholder="Enter city"
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
@@ -85,7 +87,7 @@ const CustomerInformation = ({ form, handleChange }) => {
             value={form.state}
             onChange={handleChange}
             placeholder="Enter state"
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
@@ -98,7 +100,7 @@ const CustomerInformation = ({ form, handleChange }) => {
             value={form.pincode}
             onChange={handleChange}
             placeholder="Enter pincode"
-            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
