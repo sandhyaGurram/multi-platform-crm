@@ -1,3 +1,7 @@
+import OrderInformation from "../components/manual-orders/OrderInformation";
+import CustomerInformation from "../components/manual-orders/CustomerInformation";
+import ProductInformation from "../components/manual-orders/ProductInformation";
+import PaymentInformation from "../components/manual-orders/PaymentInformation";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -61,6 +65,8 @@ const ManualOrders = () => {
 
   const [deletingOrder, setDeletingOrder] = useState(null);
   const [deleting, setDeleting] = useState(false);
+
+  const [editingItems, setEditingItems] = useState([]);
 
   const fetchOrders = async () => {
     try {
@@ -163,21 +169,47 @@ const ManualOrders = () => {
     setEditingOrder(order);
 
     setEditForm({
+      platform: order.platform || "Shopify",
       orderId: order.orderId || "",
+      orderDate: order.orderDate
+        ? new Date(order.orderDate).toLocaleDateString("en-CA")
+        : "",
+      orderStatus: order.orderStatus || "New",
+
       customerName: order.customerName || "",
       customerPhone: order.customerPhone || "",
       customerEmail: order.customerEmail || "",
-      orderDate: order.orderDate
-        ? new Date(order.orderDate).toISOString().slice(0, 10)
-        : "",
+      customerAddress: order.customerAddress || "",
+      city: order.city || "",
+      state: order.state || "",
+      pincode: order.pincode || "",
+      country: order.country || "India",
+
       paymentMethod: order.paymentMethod || "COD",
       paymentStatus: order.paymentStatus || "Pending",
-      orderStatus: order.orderStatus || "Pending",
-      shippingCharge: order.shippingCharge || 0,
-      taxAmount: order.taxAmount || 0,
-      discountAmount: order.discountAmount || 0,
+
+      courierPartner: order.courierPartner || "",
+      trackingId: order.trackingId || "",
+      awbNumber: order.awbNumber || "",
+      trackingUrl: order.trackingUrl || "",
+
+      shippingCharge: order.shippingCharge ?? 0,
+      discountAmount: order.discountAmount ?? 0,
+      taxAmount: order.taxAmount ?? 0,
+
       notes: order.notes || "",
     });
+
+    setEditingItems(
+      (order.items || []).map((item) => ({
+        productName: item.productName || "",
+        sku: item.sku || "",
+        variant: item.variant || "",
+        quantity: item.quantity || 1,
+        unitPrice: item.unitPrice ?? "",
+        itemTotal: item.itemTotal ?? 0,
+      })),
+    );
   };
 
   const handleEditChange = (e) => {
@@ -189,22 +221,142 @@ const ManualOrders = () => {
     }));
   };
 
+  const handleEditItemChange = (index, e) => {
+    const { name, value } = e.target;
+
+    setEditingItems((prev) =>
+      prev.map((item, i) => {
+        if (i !== index) return item;
+
+        const updatedItem = {
+          ...item,
+          [name]: value,
+        };
+
+        if (name === "quantity" || name === "unitPrice") {
+          const quantity = Number(name === "quantity" ? value : item.quantity);
+
+          const unitPrice = Number(
+            name === "unitPrice" ? value : item.unitPrice,
+          );
+
+          updatedItem.itemTotal = quantity * unitPrice;
+        }
+
+        return updatedItem;
+      }),
+    );
+  };
+
+  const addEditingItem = () => {
+    setEditingItems((prev) => [
+      ...prev,
+      {
+        productName: "",
+        sku: "",
+        variant: "",
+        quantity: 1,
+        unitPrice: "",
+        itemTotal: 0,
+      },
+    ]);
+  };
+
+  const removeEditingItem = (index) => {
+    setEditingItems((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const editSubtotal = editingItems.reduce(
+    (total, item) => total + Number(item.itemTotal || 0),
+    0,
+  );
+
+  const editShipping = Number(editForm.shippingCharge || 0);
+  const editTax = Number(editForm.taxAmount || 0);
+  const editDiscount = Number(editForm.discountAmount || 0);
+
+  const editTotalAmount = Math.max(
+    0,
+    editSubtotal + editShipping + editTax - editDiscount,
+  );
+
   const handleUpdate = async (e) => {
     e.preventDefault();
+
+    if (!editForm.orderId.trim()) {
+      alert("Please enter marketplace order ID");
+      return;
+    }
+
+    if (!editForm.customerName.trim()) {
+      alert("Please enter customer name");
+      return;
+    }
+
+    if (editingItems.length === 0) {
+      alert("Please add at least one product");
+      return;
+    }
+
+    const invalidItem = editingItems.some(
+      (item) =>
+        !item.productName?.trim() ||
+        !Number.isInteger(Number(item.quantity)) ||
+        Number(item.quantity) < 1 ||
+        item.unitPrice === "" ||
+        !Number.isFinite(Number(item.unitPrice)) ||
+        Number(item.unitPrice) < 0 ||
+        !Number.isFinite(Number(item.itemTotal)) ||
+        Number(item.itemTotal) < 0,
+    );
+
+    if (invalidItem) {
+      alert("Please check all product details");
+      return;
+    }
+
+    if (
+      !Number.isFinite(editTotalAmount) ||
+      editShipping < 0 ||
+      editTax < 0 ||
+      editDiscount < 0 ||
+      editTotalAmount <= 0
+    ) {
+      alert("Please enter valid order amounts");
+      return;
+    }
 
     try {
       setSaving(true);
 
-      await updateManualOrder(editingOrder.platform, editingOrder._id, {
+      const updatedOrder = {
         ...editingOrder,
         ...editForm,
-        orderDate: editForm.orderDate
-          ? new Date(`${editForm.orderDate}T00:00:00`).toISOString()
-          : editingOrder.orderDate,
-        shippingCharge: Number(editForm.shippingCharge),
-        taxAmount: Number(editForm.taxAmount),
-        discountAmount: Number(editForm.discountAmount),
-      });
+
+        // Keep the original marketplace collection
+        platform: editingOrder.platform,
+
+        orderDate: new Date(`${editForm.orderDate}T12:00:00`).toISOString(),
+
+        amount: Number(editTotalAmount.toFixed(2)),
+
+        shippingCharge: editShipping,
+        taxAmount: editTax,
+        discountAmount: editDiscount,
+
+        items: editingItems.map((item) => ({
+          ...item,
+          quantity: Number(item.quantity),
+          unitPrice: Number(item.unitPrice),
+          itemTotal: Number(item.itemTotal),
+        })),
+      };
+
+      await updateManualOrder(
+        editingOrder.platform,
+        editingOrder._id,
+        updatedOrder,
+      );
 
       setEditingOrder(null);
       await fetchOrders();
@@ -212,6 +364,7 @@ const ManualOrders = () => {
       alert("Manual order updated successfully.");
     } catch (err) {
       console.error("Manual order update error:", err);
+
       alert(err.response?.data?.message || "Unable to update manual order.");
     } finally {
       setSaving(false);
@@ -531,201 +684,102 @@ const ManualOrders = () => {
       {/* Edit Modal */}
       {editingOrder && (
         <div className="fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-5 border-b">
+          <div className="bg-gray-50 rounded-xl w-full max-w-6xl max-h-[92vh] overflow-y-auto shadow-xl">
+            {/* Modal Header */}
+            <div className="sticky top-0 z-20 bg-white border-b p-5 flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold text-gray-800">
+                <h2 className="text-xl font-bold text-gray-800">
                   Edit Manual Order
                 </h2>
-                <p className="text-xs text-gray-500 mt-1">
+
+                <p className="text-sm text-gray-500 mt-1">
                   {editingOrder.platform} · {editingOrder.orderId}
                 </p>
               </div>
 
               <button
+                type="button"
                 onClick={() => setEditingOrder(null)}
-                className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg"
+                className="p-2 rounded-lg hover:bg-gray-100 text-gray-600"
               >
                 <FaTimes />
               </button>
             </div>
 
-            <form onSubmit={handleUpdate} className="p-5 space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-medium mb-1">
-                    Order ID
-                  </label>
-                  <input
-                    name="orderId"
-                    value={editForm.orderId}
-                    onChange={handleEditChange}
-                    required
-                    className="w-full border rounded-lg px-3 py-2 text-sm"
-                  />
+            <form onSubmit={handleUpdate} className="p-5 space-y-5">
+              {/* Order Information */}
+              <OrderInformation
+                form={editForm}
+                handleChange={handleEditChange}
+                readOnlyPlatform={true}
+              />
+
+              {/* Customer Information */}
+              <CustomerInformation
+                form={editForm}
+                handleChange={handleEditChange}
+              />
+
+              {/* Product Information */}
+              <ProductInformation
+                items={editingItems}
+                handleItemChange={handleEditItemChange}
+                addItem={addEditingItem}
+                removeItem={removeEditingItem}
+              />
+
+              {/* Payment Information */}
+              <PaymentInformation
+                form={editForm}
+                handleChange={handleEditChange}
+              />
+
+              {/* Order Summary */}
+              <section className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <h2 className="text-lg font-semibold mb-4">Order Summary</h2>
+
+                <div className="space-y-3">
+                  <div className="flex justify-between text-gray-600">
+                    <span>Products Subtotal</span>
+                    <span>₹{editSubtotal.toFixed(2)}</span>
+                  </div>
+
+                  <div className="flex justify-between text-gray-600">
+                    <span>Shipping Charges</span>
+                    <span>₹{editShipping.toFixed(2)}</span>
+                  </div>
+
+                  <div className="flex justify-between text-gray-600">
+                    <span>Tax</span>
+                    <span>₹{editTax.toFixed(2)}</span>
+                  </div>
+
+                  <div className="flex justify-between text-gray-600">
+                    <span>Discount</span>
+                    <span>- ₹{editDiscount.toFixed(2)}</span>
+                  </div>
+
+                  <hr />
+
+                  <div className="flex justify-between items-center">
+                    <span className="text-lg font-bold">
+                      Final Order Amount
+                    </span>
+
+                    <span className="text-2xl font-bold text-green-600">
+                      ₹{editTotalAmount.toFixed(2)}
+                    </span>
+                  </div>
                 </div>
+              </section>
 
-                <div>
-                  <label className="block text-xs font-medium mb-1">
-                    Order Date
-                  </label>
-                  <input
-                    type="date"
-                    name="orderDate"
-                    value={editForm.orderDate}
-                    onChange={handleEditChange}
-                    required
-                    className="w-full border rounded-lg px-3 py-2 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium mb-1">
-                    Customer Name
-                  </label>
-                  <input
-                    name="customerName"
-                    value={editForm.customerName}
-                    onChange={handleEditChange}
-                    required
-                    className="w-full border rounded-lg px-3 py-2 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium mb-1">
-                    Phone
-                  </label>
-                  <input
-                    name="customerPhone"
-                    value={editForm.customerPhone}
-                    onChange={handleEditChange}
-                    className="w-full border rounded-lg px-3 py-2 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium mb-1">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    name="customerEmail"
-                    value={editForm.customerEmail}
-                    onChange={handleEditChange}
-                    className="w-full border rounded-lg px-3 py-2 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium mb-1">
-                    Payment Method
-                  </label>
-                  <select
-                    name="paymentMethod"
-                    value={editForm.paymentMethod}
-                    onChange={handleEditChange}
-                    className="w-full border rounded-lg px-3 py-2 text-sm"
-                  >
-                    <option value="COD">COD</option>
-                    <option value="Prepaid">Prepaid</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium mb-1">
-                    Payment Status
-                  </label>
-                  <select
-                    name="paymentStatus"
-                    value={editForm.paymentStatus}
-                    onChange={handleEditChange}
-                    className="w-full border rounded-lg px-3 py-2 text-sm"
-                  >
-                    <option value="Pending">Pending</option>
-                    <option value="Paid">Paid</option>
-                    <option value="Failed">Failed</option>
-                    <option value="Refunded">Refunded</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium mb-1">
-                    Order Status
-                  </label>
-                  <select
-                    name="orderStatus"
-                    value={editForm.orderStatus}
-                    onChange={handleEditChange}
-                    className="w-full border rounded-lg px-3 py-2 text-sm"
-                  >
-                    <option value="Pending">Pending</option>
-                    <option value="Processing">Processing</option>
-                    <option value="Shipped">Shipped</option>
-                    <option value="Delivered">Delivered</option>
-                    <option value="Cancelled">Cancelled</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium mb-1">
-                    Shipping Charge
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    name="shippingCharge"
-                    value={editForm.shippingCharge}
-                    onChange={handleEditChange}
-                    className="w-full border rounded-lg px-3 py-2 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium mb-1">
-                    Tax Amount
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    name="taxAmount"
-                    value={editForm.taxAmount}
-                    onChange={handleEditChange}
-                    className="w-full border rounded-lg px-3 py-2 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium mb-1">
-                    Discount Amount
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    name="discountAmount"
-                    value={editForm.discountAmount}
-                    onChange={handleEditChange}
-                    className="w-full border rounded-lg px-3 py-2 text-sm"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium mb-1">Notes</label>
-                <textarea
-                  name="notes"
-                  value={editForm.notes}
-                  onChange={handleEditChange}
-                  rows="3"
-                  className="w-full border rounded-lg px-3 py-2 text-sm"
-                />
-              </div>
-
-              <div className="flex justify-end gap-3 pt-3 border-t">
+              {/* Modal Footer */}
+              <div className="sticky bottom-0 bg-white border-t p-4 flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setEditingOrder(null)}
-                  className="px-4 py-2 border rounded-lg text-sm"
+                  disabled={saving}
+                  className="px-6 py-2.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100"
                 >
                   Cancel
                 </button>
@@ -733,9 +787,9 @@ const ManualOrders = () => {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 rounded-lg bg-[#8F1729] text-white text-sm disabled:opacity-60"
+                  className="px-7 py-2.5 rounded-lg bg-[#8F1729] hover:bg-[#741322] text-white font-medium disabled:opacity-50"
                 >
-                  {saving ? "Updating..." : "Update Order"}
+                  {saving ? "Updating Order..." : "Update Order"}
                 </button>
               </div>
             </form>

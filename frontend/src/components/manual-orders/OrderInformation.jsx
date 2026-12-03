@@ -1,4 +1,4 @@
-const OrderInformation = ({ form, handleChange }) => {
+const OrderInformation = ({ form, handleChange, readOnlyPlatform = false }) => {
   return (
     <section className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
       <h2 className="text-start text-lg font-semibold mb-5">
@@ -17,6 +17,7 @@ const OrderInformation = ({ form, handleChange }) => {
             value={form.platform}
             onChange={handleChange}
             required
+            disabled={readOnlyPlatform}
             className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="Shopify">Shopify</option>
