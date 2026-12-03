@@ -1,21 +1,29 @@
 
 import {
     ManualShopifyOrder,
+    ManualShopsyOrder,
     ManualAmazonOrder,
+    ManualFBAOrder,
     ManualFlipkartOrder,
     ManualMyntraOrder,
     ManualMeeshoOrder,
     ManualAjioOrder,
+    ManualJioMartOrder,
+    ManualOfflineOrder,
 } from "../models/manual/ManualOrderModels.js";
 
 // Platform-to-model mapping
 const platformModels = {
     Shopify: ManualShopifyOrder,
+    Shopsy: ManualShopsyOrder,
     Amazon: ManualAmazonOrder,
+    FBA: ManualFBAOrder,
     Flipkart: ManualFlipkartOrder,
     Myntra: ManualMyntraOrder,
     Meesho: ManualMeeshoOrder,
     Ajio: ManualAjioOrder,
+    JioMart: ManualJioMartOrder,
+    Offline: ManualOfflineOrder,
 };
 
 // Validate MongoDB ObjectId

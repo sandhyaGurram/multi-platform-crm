@@ -16,10 +16,23 @@ export const ManualShopifyOrder = createManualModel(
     "manual_shopify_orders"
 );
 
+
+export const ManualShopsyOrder = createManualModel(
+    "ManualShopsyOrder",
+    "manual_shopsy_orders"
+);
+
+
 export const ManualAmazonOrder = createManualModel(
     "ManualAmazonOrder",
     "manual_amazon_orders"
 );
+
+export const ManualFBAOrder = createManualModel(
+    "ManualFBAOrder",
+    "manual_FBA_orders"
+);
+
 
 export const ManualFlipkartOrder = createManualModel(
     "ManualFlipkartOrder",
@@ -39,4 +52,15 @@ export const ManualMeeshoOrder = createManualModel(
 export const ManualAjioOrder = createManualModel(
     "ManualAjioOrder",
     "manual_ajio_orders"
+);
+
+export const ManualJioMartOrder = createManualModel(
+    "ManualJioMartOrder",
+    "manual_JioMart_orders"
+);
+
+
+export const ManualOfflineOrder = createManualModel(
+    "ManualOfflineOrder",
+    "manual_Offline_orders"
 );
