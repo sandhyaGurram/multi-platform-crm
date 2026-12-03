@@ -17,6 +17,7 @@ import Notifications from "../pages/Notifications";
 import Inventory from "../pages/Inventory";
 import ZohoSheet from "../pages/ZohoSheet";
 import ManualOrderEntry from "../pages/ManualOrderEntry";
+import ManualOrders from "../pages/ManualOrders";
 
 const AppRoutes = () => {
   return (
@@ -42,6 +43,8 @@ const AppRoutes = () => {
           <Route path="inventory" element={<Inventory />} />
 
           <Route path="manual-order-entry" element={<ManualOrderEntry />} />
+
+          <Route path="manual-orders" element={<ManualOrders />} />
 
           <Route path="notifications" element={<Notifications />} />
 
