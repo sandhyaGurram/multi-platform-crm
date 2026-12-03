@@ -511,43 +511,55 @@ const ManualOrders = () => {
       </div>
 
       {/* Orders Table */}
+
+      {/* Orders Table */}
       <div className="bg-white border rounded-xl overflow-hidden">
         {error && (
           <div className="p-4 text-sm text-red-600 bg-red-50">{error}</div>
         )}
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1100px] text-sm text-left">
+          <table className="w-full min-w-[2500px] text-sm text-left">
             <thead className="bg-gray-50 text-gray-600 border-b">
               <tr>
+                <th className="px-4 py-3 font-semibold text-center">S.No</th>
                 <th className="px-4 py-3 font-semibold">Order ID</th>
                 <th className="px-4 py-3 font-semibold">Platform</th>
                 <th className="px-4 py-3 font-semibold">Order Date</th>
-                <th className="px-4 py-3 font-semibold">Customer</th>
+                <th className="px-4 py-3 font-semibold">Customer Name</th>
+                <th className="px-4 py-3 font-semibold">Phone</th>
+                <th className="px-4 py-3 font-semibold">Email</th>
+                <th className="px-4 py-3 font-semibold">Delivery Address</th>
                 <th className="px-4 py-3 font-semibold">Products</th>
                 <th className="px-4 py-3 font-semibold">Qty</th>
-                <th className="px-4 py-3 font-semibold">Amount</th>
+                <th className="px-4 py-3 font-semibold">Order Amount</th>
                 <th className="px-4 py-3 font-semibold">Payment</th>
                 <th className="px-4 py-3 font-semibold">Order Status</th>
+                <th className="px-4 py-3 font-semibold">Courier Partner</th>
+                <th className="px-4 py-3 font-semibold">Tracking Number</th>
+                <th className="px-4 py-3 font-semibold">AWB Number</th>
+                <th className="px-4 py-3 font-semibold">Tracking URL</th>
+                <th className="px-4 py-3 font-semibold">Shipping Charge</th>
+                <th className="px-4 py-3 font-semibold">Discount</th>
                 <th className="px-4 py-3 font-semibold text-center">Actions</th>
               </tr>
             </thead>
 
-            <tbody className="divide-y">
+            <tbody className="divide-y divide-gray-200">
               {loading ? (
                 <tr>
-                  <td colSpan="10" className="text-center py-12 text-gray-500">
+                  <td colSpan="19" className="text-center py-12 text-gray-500">
                     Loading manual orders...
                   </td>
                 </tr>
               ) : paginatedOrders.length === 0 ? (
                 <tr>
-                  <td colSpan="10" className="text-center py-12 text-gray-500">
+                  <td colSpan="19" className="text-center py-12 text-gray-500">
                     No manual orders found.
                   </td>
                 </tr>
               ) : (
-                paginatedOrders.map((order) => {
+                paginatedOrders.map((order, index) => {
                   const totalQty = (order.items || []).reduce(
                     (sum, item) => sum + Number(item.quantity || 0),
                     0,
@@ -557,63 +569,156 @@ const ManualOrders = () => {
                     .map((item) => item.productName)
                     .filter(Boolean);
 
+                  const address = [
+                    order.customerAddress,
+                    order.city,
+                    order.state,
+                    order.pincode,
+                    order.country,
+                  ]
+                    .filter(Boolean)
+                    .join(", ");
+
+                  const trackingUrl = order.trackingUrl || "";
+
+                  const validTrackingUrl = /^https?:\/\//i.test(trackingUrl);
+
                   return (
-                    <tr key={order._id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 font-medium text-gray-800">
-                        {order.orderId}
+                    <tr key={order._id} className="hover:bg-gray-50 align-top">
+                      <td className="px-4 py-3 text-center font-medium text-gray-700">
+                        {(currentPage - 1) * rowsPerPage + index + 1}
+                      </td>
+                      {/* Order ID */}
+                      <td className="px-4 py-3 font-medium text-gray-800 whitespace-normal break-words min-w-[160px]">
+                        {order.orderId || "-"}
                       </td>
 
-                      <td className="px-4 py-3">
-                        <span className="px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 text-xs font-medium">
-                          {order.platform}
+                      {/* Platform */}
+                      <td className="px-4 py-3 min-w-[120px]">
+                        <span className="inline-block px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 text-xs font-medium">
+                          {order.platform || "-"}
                         </span>
                       </td>
 
-                      <td className="px-4 py-3 text-gray-600">
+                      {/* Order Date */}
+                      <td className="px-4 py-3 text-gray-600 min-w-[130px]">
                         {formatDate(order.orderDate)}
                       </td>
 
-                      <td className="px-4 py-3">
-                        <p className="font-medium text-gray-800">
-                          {order.customerName || "-"}
-                        </p>
-                        <p className="text-xs text-gray-500">
-                          {order.customerPhone || ""}
-                        </p>
+                      {/* Customer Name */}
+                      <td className="px-4 py-3 text-gray-800 min-w-[180px] whitespace-normal break-words">
+                        {order.customerName || "-"}
                       </td>
 
-                      <td className="px-4 py-3 text-gray-600 max-w-[220px]">
-                        <div
-                          className="truncate"
-                          title={productNames.join(", ")}
-                        >
-                          {productNames.join(", ") || "-"}
-                        </div>
+                      {/* Phone */}
+                      <td className="px-4 py-3 text-gray-700 min-w-[140px] whitespace-normal break-words">
+                        {order.customerPhone || "-"}
                       </td>
 
-                      <td className="px-4 py-3 text-gray-700">{totalQty}</td>
+                      {/* Email */}
+                      <td className="px-4 py-3 text-gray-700 min-w-[200px] whitespace-normal break-all">
+                        {order.customerEmail || "-"}
+                      </td>
 
-                      <td className="px-4 py-3 font-semibold text-gray-800">
+                      {/* Delivery Address */}
+                      <td className="px-4 py-3 text-gray-600 min-w-[280px] max-w-[350px] whitespace-normal break-words">
+                        {address || "-"}
+                      </td>
+
+                      {/* Products */}
+                      <td className="px-4 py-3 text-gray-700 min-w-[300px] max-w-[400px] whitespace-normal break-words">
+                        {productNames.length > 0 ? (
+                          <div className="space-y-2">
+                            {productNames.map((name, index) => (
+                              <p key={index}>{name}</p>
+                            ))}
+                          </div>
+                        ) : (
+                          "-"
+                        )}
+                      </td>
+
+                      {/* Quantity */}
+                      <td className="px-4 py-3 text-gray-700 min-w-[70px]">
+                        {totalQty}
+                      </td>
+
+                      {/* Order Amount */}
+                      <td className="px-4 py-3 font-semibold text-gray-800 min-w-[130px] whitespace-nowrap">
                         {formatAmount(order.amount)}
                       </td>
 
-                      <td className="px-4 py-3">
-                        <span
-                          className={`px-2 py-1 rounded-md text-xs ${getStatusClass(order.paymentStatus)}`}
-                        >
-                          {order.paymentStatus || "Pending"}
-                        </span>
+                      {/* Payment Method + Status */}
+                      <td className="px-4 py-3 min-w-[150px]">
+                        <div className="flex flex-col items-start gap-2">
+                          <span className="text-sm font-medium text-gray-800">
+                            {order.paymentMethod || "-"}
+                          </span>
+
+                          <span
+                            className={`px-2 py-1 rounded-md text-xs ${getStatusClass(
+                              order.paymentStatus,
+                            )}`}
+                          >
+                            {order.paymentStatus || "Pending"}
+                          </span>
+                        </div>
                       </td>
 
-                      <td className="px-4 py-3">
+                      {/* Order Status */}
+                      <td className="px-4 py-3 min-w-[130px]">
                         <span
-                          className={`px-2 py-1 rounded-md text-xs ${getStatusClass(order.orderStatus)}`}
+                          className={`inline-block px-2 py-1 rounded-md text-xs ${getStatusClass(
+                            order.orderStatus,
+                          )}`}
                         >
                           {order.orderStatus || "Pending"}
                         </span>
                       </td>
 
-                      <td className="px-4 py-3">
+                      {/* Courier Partner */}
+                      <td className="px-4 py-3 text-gray-700 min-w-[150px] whitespace-normal break-words">
+                        {order.courierPartner || "-"}
+                      </td>
+
+                      {/* Tracking Number */}
+                      <td className="px-4 py-3 text-gray-700 min-w-[170px] whitespace-normal break-words">
+                        {order.trackingId || "-"}
+                      </td>
+
+                      {/* AWB Number */}
+                      <td className="px-4 py-3 text-gray-700 min-w-[160px] whitespace-normal break-words">
+                        {order.awbNumber || "-"}
+                      </td>
+
+                      {/* Tracking URL */}
+                      <td className="px-4 py-3 min-w-[140px]">
+                        {validTrackingUrl ? (
+                          <a
+                            href={trackingUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-600 hover:underline font-medium"
+                          >
+                            Track Order
+                          </a>
+                        ) : (
+                          "-"
+                        )}
+                      </td>
+
+                      {/* Shipping Charge */}
+                      <td className="px-4 py-3 text-gray-700 min-w-[130px] whitespace-nowrap">
+                        {formatAmount(order.shippingCharge)}
+                      </td>
+
+                      {/* Discount */}
+                      <td className="px-4 py-3 text-gray-700 min-w-[120px] whitespace-nowrap">
+                        {formatAmount(order.discountAmount)}
+                      </td>
+
+                      {/* Actions */}
+                      <td className="px-4 py-3 min-w-[110px]">
                         <div className="flex justify-center gap-2">
                           <button
                             onClick={() => openEditModal(order)}
