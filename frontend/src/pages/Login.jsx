@@ -37,6 +37,12 @@ const Login = () => {
     try {
       const { data } = await axios.post(`${API_URL}/api/auth/login`, formData);
 
+      if (!data.token) {
+        throw new Error(
+          "Login response does not contain an authentication token",
+        );
+      }
+
       localStorage.setItem("crmUser", JSON.stringify(data));
       localStorage.setItem("token", data.token);
 
