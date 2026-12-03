@@ -7,6 +7,37 @@ const ProductInformation = ({
   addItem,
   removeItem,
 }) => {
+  const handleProductSelection = (index, e) => {
+    const selectedProduct = products.find(
+      (product) => product.productName === e.target.value,
+    );
+
+    const unitPrice = Number(
+      selectedProduct?.price ?? selectedProduct?.sellingPrice ?? 0,
+    );
+
+    handleItemChange(index, {
+      target: {
+        name: "productName",
+        value: e.target.value,
+      },
+    });
+
+    handleItemChange(index, {
+      target: {
+        name: "unitPrice",
+        value: unitPrice,
+      },
+    });
+
+    handleItemChange(index, {
+      target: {
+        name: "itemTotal",
+        value: Number(items[index].quantity || 1) * unitPrice,
+      },
+    });
+  };
+
   const [products, setProducts] = useState([]);
   const [loadingProducts, setLoadingProducts] = useState(false);
 
@@ -57,9 +88,6 @@ const ProductInformation = ({
       </div>
 
       {items.map((item, index) => {
-        const itemTotal =
-          Number(item.quantity || 0) * Number(item.unitPrice || 0);
-
         return (
           <div
             key={index}
@@ -94,29 +122,13 @@ const ProductInformation = ({
                 <select
                   name="productName"
                   value={item.productName}
-                  onChange={(e) => {
-                    const selectedProduct = products.find(
-                      (product) => product.productName === e.target.value,
-                    );
-
-                    handleItemChange(index, e);
-
-                    if (selectedProduct) {
-                      handleItemChange(index, {
-                        target: {
-                          name: "unitPrice",
-                          value:
-                            selectedProduct.price ??
-                            selectedProduct.sellingPrice ??
-                            "",
-                        },
-                      });
-                    }
-                  }}
+                  onChange={(e) => handleProductSelection(index, e)}
                   required
                   className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="">Select product</option>
+                  <option value="">
+                    {loadingProducts ? "Loading products..." : "Select product"}
+                  </option>
 
                   {products.map((product) => (
                     <option key={product._id} value={product.productName}>

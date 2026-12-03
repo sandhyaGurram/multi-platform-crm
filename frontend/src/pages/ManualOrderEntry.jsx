@@ -43,6 +43,7 @@ const initialItem = {
   variant: "",
   quantity: 1,
   unitPrice: "",
+  itemTotal: 0,
 };
 
 const ManualOrderEntry = () => {
@@ -110,8 +111,7 @@ const ManualOrderEntry = () => {
   // CALCULATE SUBTOTAL
 
   const subtotal = items.reduce(
-    (total, item) =>
-      total + Number(item.quantity || 0) * Number(item.unitPrice || 0),
+    (total, item) => total + Number(item.itemTotal || 0),
     0,
   );
 
@@ -149,13 +149,21 @@ const ManualOrderEntry = () => {
 
     const invalidItem = items.some(
       (item) =>
-        !item.productName.trim() ||
+        !item.productName?.trim() ||
         !Number.isInteger(Number(item.quantity)) ||
         Number(item.quantity) < 1 ||
         item.unitPrice === "" ||
         !Number.isFinite(Number(item.unitPrice)) ||
-        Number(item.unitPrice) < 0,
+        Number(item.unitPrice) < 0 ||
+        !Number.isFinite(Number(item.itemTotal)) ||
+        Number(item.itemTotal) < 0,
     );
+
+    if (invalidItem) {
+      setMessage("Please check all product details");
+      setMessageType("error");
+      return;
+    }
 
     if (invalidItem) {
       setMessage("Please check all product details");
@@ -193,6 +201,7 @@ const ManualOrderEntry = () => {
         ...item,
         quantity: Number(item.quantity),
         unitPrice: Number(item.unitPrice),
+        itemTotal: Number(item.itemTotal),
       })),
     };
 
@@ -318,7 +327,10 @@ const ManualOrderEntry = () => {
               type="button"
               disabled={loading}
               onClick={() => {
-                setForm(initialForm);
+                setForm({
+                  ...initialForm,
+                  orderDate: new Date().toLocaleDateString("en-CA"),
+                });
                 setItems([{ ...initialItem }]);
                 setMessage("");
                 setMessageType("");

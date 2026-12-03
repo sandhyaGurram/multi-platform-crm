@@ -38,22 +38,12 @@ const manualOrderSchema = new mongoose.Schema(
         // PRODUCT DETAILS
         items: [
             {
-                productName: {
-                    type: String,
-                    required: true,
-                },
+                productName: { type: String, required: true },
                 sku: String,
                 variant: String,
-                quantity: {
-                    type: Number,
-                    required: true,
-                    min: 1,
-                },
-                unitPrice: {
-                    type: Number,
-                    required: true,
-                    min: 0,
-                },
+                quantity: { type: Number, required: true, min: 1 },
+                unitPrice: { type: Number, required: true, min: 0 },
+                itemTotal: { type: Number, required: true, min: 0 },
             },
         ],
 
@@ -76,9 +66,23 @@ const manualOrderSchema = new mongoose.Schema(
         trackingUrl: String,
 
         // AMOUNT BREAKDOWN
-        taxAmount: Number,
-        shippingCharge: Number,
-        discountAmount: Number,
+        taxAmount: {
+            type: Number,
+            default: 0,
+            min: 0,
+        },
+
+        shippingCharge: {
+            type: Number,
+            default: 0,
+            min: 0,
+        },
+
+        discountAmount: {
+            type: Number,
+            default: 0,
+            min: 0,
+        },
 
         // MARKETPLACE INFORMATION
         marketplaceData: {
@@ -100,24 +104,7 @@ const manualOrderSchema = new mongoose.Schema(
 
         deliveryDate: Date,
 
-        // EMPLOYEE TRACKING
-        enteredBy: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: "User",
-            required: true,
-        },
 
-        enteredByName: String,
-
-        enteredAt: {
-            type: Date,
-            default: Date.now,
-        },
-
-        lastEditedBy: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: "User",
-        },
 
         // VERIFICATION
         verificationStatus: {
