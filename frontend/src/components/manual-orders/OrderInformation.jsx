@@ -21,13 +21,15 @@ const OrderInformation = ({ form, handleChange, readOnlyPlatform = false }) => {
             className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="Shopify">Shopify</option>
+            <option value="Shopsy">Shopsy</option>
             <option value="Amazon">Amazon</option>
+            <option value="FBA">FBA</option>
             <option value="Flipkart">Flipkart</option>
             <option value="Myntra">Myntra</option>
             <option value="Meesho">Meesho</option>
             <option value="Ajio">Ajio</option>
             <option value="JioMart">JioMart</option>
-            <option value="Other">Other</option>
+            <option value="Offline">Offline</option>
           </select>
         </div>
 

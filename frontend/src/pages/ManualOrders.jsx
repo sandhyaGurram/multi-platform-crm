@@ -586,7 +586,7 @@ const ManualOrders = () => {
                   return (
                     <tr key={order._id} className="hover:bg-gray-50 align-top">
                       <td className="px-4 py-3 text-center font-medium text-gray-700">
-                        {(currentPage - 1) * rowsPerPage + index + 1}
+                        {(currentPage - 1) * itemsPerPage + index + 1}
                       </td>
                       {/* Order ID */}
                       <td className="px-4 py-3 font-medium text-gray-800 whitespace-normal break-words min-w-[160px]">
