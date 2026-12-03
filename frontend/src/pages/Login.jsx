@@ -38,6 +38,7 @@ const Login = () => {
       const { data } = await axios.post(`${API_URL}/api/auth/login`, formData);
 
       localStorage.setItem("crmUser", JSON.stringify(data));
+      localStorage.setItem("token", data.token);
 
       navigate("/");
     } catch (error) {
