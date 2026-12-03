@@ -22,11 +22,15 @@ import {
 const platforms = [
   "All Platforms",
   "Shopify",
+  "Shopsy",
   "Amazon",
+  "FBA",
   "Flipkart",
   "Myntra",
   "Meesho",
   "Ajio",
+  "JioMart",
+  "Offline",
 ];
 
 const initialEditForm = {
@@ -396,10 +400,7 @@ const ManualOrders = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">Manual Orders</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            View and manage manually entered marketplace orders.
-          </p>
+          <h2 className="text-2xl font-bold text-gray-800">Manual Orders</h2>
         </div>
 
         <div className="flex gap-2">
@@ -527,9 +528,9 @@ const ManualOrders = () => {
                 <th className="px-4 py-3 font-semibold">Platform</th>
                 <th className="px-4 py-3 font-semibold">Order Date</th>
                 <th className="px-4 py-3 font-semibold">Customer Name</th>
-                <th className="px-4 py-3 font-semibold">Phone</th>
+                <th className="px-4 py-3 font-semibold">Contact</th>
                 <th className="px-4 py-3 font-semibold">Email</th>
-                <th className="px-4 py-3 font-semibold">Delivery Address</th>
+                <th className="px-4 py-3 font-semibold">Location</th>
                 <th className="px-4 py-3 font-semibold">Products</th>
                 <th className="px-4 py-3 font-semibold">Qty</th>
                 <th className="px-4 py-3 font-semibold">Order Amount</th>
