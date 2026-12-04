@@ -3,12 +3,10 @@ import mongoose from "mongoose";
 import manualOrderSchema from "./ManualOrder.js";
 
 const createManualModel = (modelName, collectionName) => {
-    return mongoose.models[modelName] ||
-        mongoose.model(
-            modelName,
-            manualOrderSchema,
-            collectionName
-        );
+    return (
+        mongoose.models[modelName] ||
+        mongoose.model(modelName, manualOrderSchema, collectionName)
+    );
 };
 
 export const ManualShopifyOrder = createManualModel(
@@ -16,12 +14,10 @@ export const ManualShopifyOrder = createManualModel(
     "manual_shopify_orders"
 );
 
-
 export const ManualShopsyOrder = createManualModel(
     "ManualShopsyOrder",
     "manual_shopsy_orders"
 );
-
 
 export const ManualAmazonOrder = createManualModel(
     "ManualAmazonOrder",
@@ -30,9 +26,8 @@ export const ManualAmazonOrder = createManualModel(
 
 export const ManualFBAOrder = createManualModel(
     "ManualFBAOrder",
-    "manual_FBA_orders"
+    "manual_fba_orders"
 );
-
 
 export const ManualFlipkartOrder = createManualModel(
     "ManualFlipkartOrder",
@@ -56,11 +51,10 @@ export const ManualAjioOrder = createManualModel(
 
 export const ManualJioMartOrder = createManualModel(
     "ManualJioMartOrder",
-    "manual_JioMart_orders"
+    "manual_jiomart_orders"
 );
-
 
 export const ManualOfflineOrder = createManualModel(
     "ManualOfflineOrder",
-    "manual_Offline_orders"
+    "manual_offline_orders"
 );

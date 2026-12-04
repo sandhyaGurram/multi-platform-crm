@@ -43,7 +43,7 @@ const initialEditForm = {
   paymentStatus: "Pending",
   orderStatus: "Pending",
   shippingCharge: 0,
-  taxAmount: 0,
+
   discountAmount: 0,
   notes: "",
 };
@@ -199,7 +199,6 @@ const ManualOrders = () => {
 
       shippingCharge: order.shippingCharge ?? 0,
       discountAmount: order.discountAmount ?? 0,
-      taxAmount: order.taxAmount ?? 0,
 
       notes: order.notes || "",
     });
@@ -276,12 +275,12 @@ const ManualOrders = () => {
   );
 
   const editShipping = Number(editForm.shippingCharge || 0);
-  const editTax = Number(editForm.taxAmount || 0);
+
   const editDiscount = Number(editForm.discountAmount || 0);
 
   const editTotalAmount = Math.max(
     0,
-    editSubtotal + editShipping + editTax - editDiscount,
+    editSubtotal + editShipping + editDiscount,
   );
 
   const handleUpdate = async (e) => {
@@ -322,7 +321,6 @@ const ManualOrders = () => {
     if (
       !Number.isFinite(editTotalAmount) ||
       editShipping < 0 ||
-      editTax < 0 ||
       editDiscount < 0 ||
       editTotalAmount <= 0
     ) {
@@ -345,7 +343,7 @@ const ManualOrders = () => {
         amount: Number(editTotalAmount.toFixed(2)),
 
         shippingCharge: editShipping,
-        taxAmount: editTax,
+
         discountAmount: editDiscount,
 
         items: editingItems.map((item) => ({
@@ -853,11 +851,6 @@ const ManualOrders = () => {
                   <div className="flex justify-between text-gray-600">
                     <span>Shipping Charges</span>
                     <span>₹{editShipping.toFixed(2)}</span>
-                  </div>
-
-                  <div className="flex justify-between text-gray-600">
-                    <span>Tax</span>
-                    <span>₹{editTax.toFixed(2)}</span>
                   </div>
 
                   <div className="flex justify-between text-gray-600">
