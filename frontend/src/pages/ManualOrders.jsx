@@ -146,6 +146,19 @@ const ManualOrders = () => {
     });
   };
 
+  const formatDateTime = (date) => {
+    if (!date) return "-";
+
+    return new Date(date).toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+  };
+
   const formatAmount = (amount) =>
     `₹${Number(amount || 0).toLocaleString("en-IN", {
       minimumFractionDigits: 2,
@@ -543,6 +556,7 @@ const ManualOrders = () => {
                 <th className="px-2 py-2 font-semibold">Order Amount</th>
                 <th className="px-2 py-2 font-semibold">Payment</th>
                 <th className="px-2 py-2 font-semibold">Order Status</th>
+                <th className="px-4 py-3 font-semibold">Last Updated</th>
                 <th className="px-2 py-2 font-semibold">Executive</th>
                 <th className="px-2 py-2 font-semibold">Courier Partner</th>
                 <th className="px-2 py-2 font-semibold">Tracking Number</th>
@@ -557,13 +571,13 @@ const ManualOrders = () => {
             <tbody className="divide-y divide-gray-200">
               {loading ? (
                 <tr>
-                  <td colSpan="19" className="text-center py-12 text-gray-500">
+                  <td colSpan="21" className="text-center py-12 text-gray-500">
                     Loading manual orders...
                   </td>
                 </tr>
               ) : paginatedOrders.length === 0 ? (
                 <tr>
-                  <td colSpan="19" className="text-center py-12 text-gray-500">
+                  <td colSpan="21" className="text-center py-12 text-gray-500">
                     No manual orders found.
                   </td>
                 </tr>
@@ -594,43 +608,43 @@ const ManualOrders = () => {
 
                   return (
                     <tr key={order._id} className="hover:bg-gray-50 align-top">
-                      <td className="px-4 py-3 text-center font-medium text-gray-700">
+                      <td className="px-2 py-2 text-center font-medium text-gray-700">
                         {(currentPage - 1) * itemsPerPage + index + 1}
                       </td>
                       {/* Order ID */}
-                      <td className="px-4 py-3 font-medium text-gray-800 whitespace-normal break-words min-w-[100px]">
+                      <td className="px-2 py-2 font-medium text-gray-800 whitespace-normal break-words min-w-[100px]">
                         {order.orderId || "-"}
                       </td>
 
                       {/* Platform */}
-                      <td className="px-4 py-3 min-w-[120px]">
+                      <td className="px-2 py-2 min-w-[90px]">
                         <span className="inline-block px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 text-xs font-medium">
                           {order.platform || "-"}
                         </span>
                       </td>
 
                       {/* Order Date */}
-                      <td className="px-4 py-3 text-gray-600 min-w-[130px]">
+                      <td className="px-2 py-2 text-gray-600 min-w-[90px]">
                         {formatDate(order.orderDate)}
                       </td>
 
                       {/* Customer Name */}
-                      <td className="px-4 py-3 text-gray-800 min-w-[100px] whitespace-normal break-words">
+                      <td className="px-2 py-2 text-gray-800 min-w-[80px] whitespace-normal break-words">
                         {order.customerName || "-"}
                       </td>
 
                       {/* Phone */}
-                      <td className="px-4 py-3 text-gray-700 min-w-[100px] whitespace-normal break-words">
+                      <td className="px-2 py-2 text-gray-700 min-w-[100px] whitespace-normal break-words">
                         {order.customerPhone || "-"}
                       </td>
 
                       {/* Delivery Address */}
-                      <td className="px-4 py-3 text-gray-600 min-w-[150px] max-w-[200px] whitespace-normal break-words">
+                      <td className="px-2 py-2 text-gray-600 min-w-[150px] max-w-[200px] whitespace-normal break-words">
                         {address || "-"}
                       </td>
 
                       {/* Products */}
-                      <td className="px-4 py-3 min-w-[280px] max-w-[350px]">
+                      <td className="px-2 py-2 min-w-[280px] max-w-[350px]">
                         <div className="flex flex-col gap-1">
                           {order.items?.map((item, index) => (
                             <div key={index} className="flex items-start gap-2">
@@ -645,17 +659,17 @@ const ManualOrders = () => {
                       </td>
 
                       {/* Quantity */}
-                      <td className="px-4 py-3 text-gray-700 min-w-[70px]">
+                      <td className="px-2 py-2 text-gray-700 min-w-[40px]">
                         {totalQty}
                       </td>
 
                       {/* Order Amount */}
-                      <td className="px-4 py-3 font-semibold text-gray-800 min-w-[130px] whitespace-nowrap">
+                      <td className="px-2 py-2 font-semibold text-gray-800 min-w-[80px] whitespace-nowrap">
                         {formatAmount(order.amount)}
                       </td>
 
                       {/* Payment Method + Status */}
-                      <td className="px-4 py-3 min-w-[150px]">
+                      <td className="px-2 py-2 min-w-[100px]">
                         <div className="flex flex-col items-start gap-2">
                           <span className="text-sm font-medium text-gray-800">
                             {order.paymentMethod || "-"}
@@ -672,7 +686,7 @@ const ManualOrders = () => {
                       </td>
 
                       {/* Order Status */}
-                      <td className="px-4 py-3 min-w-[80px]">
+                      <td className="px-2 py-2 min-w-[80px]">
                         <span
                           className={`inline-block px-2 py-1 rounded-md text-xs ${getStatusClass(
                             order.orderStatus,
@@ -682,28 +696,33 @@ const ManualOrders = () => {
                         </span>
                       </td>
 
+                      {/* Last Updated */}
+                      <td className="px-4 py-3 min-w-[170px] whitespace-nowrap text-gray-600">
+                        {formatDateTime(order.updatedAt || order.createdAt)}
+                      </td>
+
                       {/* Executive */}
-                      <td className="px-4 py-3 text-gray-800 min-w-[100px] whitespace-normal break-words">
+                      <td className="px-2 py-2 text-gray-800 min-w-[100px] whitespace-normal break-words">
                         {order.executiveName || "-"}
                       </td>
 
                       {/* Courier Partner */}
-                      <td className="px-4 py-3 text-gray-700 min-w-[150px] whitespace-normal break-words">
+                      <td className="px-2 py-2 text-gray-700 min-w-[150px] whitespace-normal break-words">
                         {order.courierPartner || "-"}
                       </td>
 
                       {/* Tracking Number */}
-                      <td className="px-4 py-3 text-gray-700 min-w-[170px] whitespace-normal break-words">
+                      <td className="px-2 py-2 text-gray-700 min-w-[170px] whitespace-normal break-words">
                         {order.trackingId || "-"}
                       </td>
 
                       {/* AWB Number */}
-                      <td className="px-4 py-3 text-gray-700 min-w-[160px] whitespace-normal break-words">
+                      <td className="px-2 py-2 text-gray-700 min-w-[160px] whitespace-normal break-words">
                         {order.awbNumber || "-"}
                       </td>
 
                       {/* Tracking URL */}
-                      <td className="px-4 py-3 min-w-[140px]">
+                      <td className="px-2 py-2 min-w-[140px]">
                         {validTrackingUrl ? (
                           <a
                             href={trackingUrl}
@@ -719,17 +738,17 @@ const ManualOrders = () => {
                       </td>
 
                       {/* Shipping Charge */}
-                      <td className="px-4 py-3 text-gray-700 min-w-[50px] whitespace-nowrap">
+                      <td className="px-2 py-2 text-gray-700 min-w-[50px] whitespace-nowrap">
                         {formatAmount(order.shippingCharge)}
                       </td>
 
                       {/* Discount */}
-                      <td className="px-4 py-3 text-gray-700 min-w-[50px] whitespace-nowrap">
+                      <td className="px-2 py-2 text-gray-700 min-w-[50px] whitespace-nowrap">
                         {formatAmount(order.discountAmount)}
                       </td>
 
                       {/* Actions */}
-                      <td className="px-4 py-3 min-w-[110px]">
+                      <td className="px-2 py-2 min-w-[110px]">
                         <div className="flex justify-center gap-2">
                           <button
                             onClick={() => openEditModal(order)}
