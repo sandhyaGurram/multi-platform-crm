@@ -20,7 +20,7 @@ import {
 } from "../services/manualOrderService";
 
 const platforms = [
-  "All Platforms",
+  "All Channels",
   "Shopify",
   "Shopsy",
   "Amazon",
@@ -35,9 +35,10 @@ const platforms = [
 
 const initialEditForm = {
   orderId: "",
+  executiveName: "",
   customerName: "",
   customerPhone: "",
-  customerEmail: "",
+
   orderDate: "",
   paymentMethod: "COD",
   paymentStatus: "Pending",
@@ -55,7 +56,7 @@ const ManualOrders = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [platform, setPlatform] = useState("All Platforms");
+  const [platform, setPlatform] = useState("All Channels");
   const [search, setSearch] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
@@ -78,7 +79,7 @@ const ManualOrders = () => {
       setError("");
 
       const response = await getManualOrders(
-        platform === "All Platforms" ? undefined : platform,
+        platform === "All Channels" ? undefined : platform,
       );
 
       const data = Array.isArray(response)
@@ -175,6 +176,7 @@ const ManualOrders = () => {
     setEditForm({
       platform: order.platform || "Shopify",
       orderId: order.orderId || "",
+      executiveName: order.executiveName || "",
       orderDate: order.orderDate
         ? new Date(order.orderDate).toLocaleDateString("en-CA")
         : "",
@@ -182,7 +184,7 @@ const ManualOrders = () => {
 
       customerName: order.customerName || "",
       customerPhone: order.customerPhone || "",
-      customerEmail: order.customerEmail || "",
+
       customerAddress: order.customerAddress || "",
       city: order.city || "",
       state: order.state || "",
@@ -291,6 +293,11 @@ const ManualOrders = () => {
       return;
     }
 
+    if (!editForm.executiveName.trim()) {
+      alert("Please enter executive name");
+      return;
+    }
+
     if (!editForm.customerName.trim()) {
       alert("Please enter customer name");
       return;
@@ -337,6 +344,8 @@ const ManualOrders = () => {
 
         // Keep the original marketplace collection
         platform: editingOrder.platform,
+
+        executiveName: editForm.executiveName.trim(),
 
         orderDate: new Date(`${editForm.orderDate}T12:00:00`).toISOString(),
 
@@ -437,7 +446,7 @@ const ManualOrders = () => {
               {platforms.map((item) => (
                 <option
                   key={item}
-                  value={item === "All Platforms" ? item : item}
+                  value={item === "All Channels" ? item : item}
                 >
                   {item}
                 </option>
@@ -500,7 +509,7 @@ const ManualOrders = () => {
               setSearch("");
               setFromDate("");
               setToDate("");
-              setPlatform("All Platforms");
+              setPlatform("All Channels");
             }}
             className="text-sm text-[#8F1729] hover:underline"
           >
@@ -521,26 +530,27 @@ const ManualOrders = () => {
           <table className="w-full min-w-[2500px] text-sm text-left">
             <thead className="bg-gray-50 text-gray-600 border-b">
               <tr>
-                <th className="px-4 py-3 font-semibold text-center">S.No</th>
-                <th className="px-4 py-3 font-semibold">Order ID</th>
-                <th className="px-4 py-3 font-semibold">Platform</th>
-                <th className="px-4 py-3 font-semibold">Order Date</th>
-                <th className="px-4 py-3 font-semibold">Customer Name</th>
-                <th className="px-4 py-3 font-semibold">Contact</th>
-                <th className="px-4 py-3 font-semibold">Email</th>
-                <th className="px-4 py-3 font-semibold">Location</th>
-                <th className="px-4 py-3 font-semibold">Products</th>
-                <th className="px-4 py-3 font-semibold">Qty</th>
-                <th className="px-4 py-3 font-semibold">Order Amount</th>
-                <th className="px-4 py-3 font-semibold">Payment</th>
-                <th className="px-4 py-3 font-semibold">Order Status</th>
-                <th className="px-4 py-3 font-semibold">Courier Partner</th>
-                <th className="px-4 py-3 font-semibold">Tracking Number</th>
-                <th className="px-4 py-3 font-semibold">AWB Number</th>
-                <th className="px-4 py-3 font-semibold">Tracking URL</th>
-                <th className="px-4 py-3 font-semibold">Shipping Charge</th>
-                <th className="px-4 py-3 font-semibold">Discount</th>
-                <th className="px-4 py-3 font-semibold text-center">Actions</th>
+                <th className="px-2 py-2 font-semibold text-center">S.No</th>
+                <th className="px-2 py-2 font-semibold">Order ID</th>
+                <th className="px-2 py-2 font-semibold">Channel</th>
+                <th className="px-2 py-2 font-semibold">Order Date</th>
+                <th className="px-2 py-2 font-semibold">Customer Name</th>
+                <th className="px-2 py-2 font-semibold">Contact</th>
+
+                <th className="px-2 py-2 font-semibold">Location</th>
+                <th className="px-2 py-2 font-semibold">Products</th>
+                <th className="px-2 py-2 font-semibold">Qty</th>
+                <th className="px-2 py-2 font-semibold">Order Amount</th>
+                <th className="px-2 py-2 font-semibold">Payment</th>
+                <th className="px-2 py-2 font-semibold">Order Status</th>
+                <th className="px-2 py-2 font-semibold">Executive</th>
+                <th className="px-2 py-2 font-semibold">Courier Partner</th>
+                <th className="px-2 py-2 font-semibold">Tracking Number</th>
+                <th className="px-2 py-2 font-semibold">AWB Number</th>
+                <th className="px-2 py-2 font-semibold">Tracking URL</th>
+                <th className="px-2 py-2 font-semibold">Shipping Charge</th>
+                <th className="px-2 py-2 font-semibold">Discount</th>
+                <th className="px-2 py-2 font-semibold text-center">Actions</th>
               </tr>
             </thead>
 
@@ -588,7 +598,7 @@ const ManualOrders = () => {
                         {(currentPage - 1) * itemsPerPage + index + 1}
                       </td>
                       {/* Order ID */}
-                      <td className="px-4 py-3 font-medium text-gray-800 whitespace-normal break-words min-w-[160px]">
+                      <td className="px-4 py-3 font-medium text-gray-800 whitespace-normal break-words min-w-[100px]">
                         {order.orderId || "-"}
                       </td>
 
@@ -605,36 +615,33 @@ const ManualOrders = () => {
                       </td>
 
                       {/* Customer Name */}
-                      <td className="px-4 py-3 text-gray-800 min-w-[180px] whitespace-normal break-words">
+                      <td className="px-4 py-3 text-gray-800 min-w-[100px] whitespace-normal break-words">
                         {order.customerName || "-"}
                       </td>
 
                       {/* Phone */}
-                      <td className="px-4 py-3 text-gray-700 min-w-[140px] whitespace-normal break-words">
+                      <td className="px-4 py-3 text-gray-700 min-w-[100px] whitespace-normal break-words">
                         {order.customerPhone || "-"}
                       </td>
 
-                      {/* Email */}
-                      <td className="px-4 py-3 text-gray-700 min-w-[200px] whitespace-normal break-all">
-                        {order.customerEmail || "-"}
-                      </td>
-
                       {/* Delivery Address */}
-                      <td className="px-4 py-3 text-gray-600 min-w-[280px] max-w-[350px] whitespace-normal break-words">
+                      <td className="px-4 py-3 text-gray-600 min-w-[150px] max-w-[200px] whitespace-normal break-words">
                         {address || "-"}
                       </td>
 
                       {/* Products */}
-                      <td className="px-4 py-3 text-gray-700 min-w-[300px] max-w-[400px] whitespace-normal break-words">
-                        {productNames.length > 0 ? (
-                          <div className="space-y-2">
-                            {productNames.map((name, index) => (
-                              <p key={index}>{name}</p>
-                            ))}
-                          </div>
-                        ) : (
-                          "-"
-                        )}
+                      <td className="px-4 py-3 min-w-[280px] max-w-[350px]">
+                        <div className="flex flex-col gap-1">
+                          {order.items?.map((item, index) => (
+                            <div key={index} className="flex items-start gap-2">
+                              <span className="text-[#8F1729] font-bold">
+                                •
+                              </span>
+
+                              {item.productName}
+                            </div>
+                          ))}
+                        </div>
                       </td>
 
                       {/* Quantity */}
@@ -665,7 +672,7 @@ const ManualOrders = () => {
                       </td>
 
                       {/* Order Status */}
-                      <td className="px-4 py-3 min-w-[130px]">
+                      <td className="px-4 py-3 min-w-[80px]">
                         <span
                           className={`inline-block px-2 py-1 rounded-md text-xs ${getStatusClass(
                             order.orderStatus,
@@ -673,6 +680,11 @@ const ManualOrders = () => {
                         >
                           {order.orderStatus || "Pending"}
                         </span>
+                      </td>
+
+                      {/* Executive */}
+                      <td className="px-4 py-3 text-gray-800 min-w-[100px] whitespace-normal break-words">
+                        {order.executiveName || "-"}
                       </td>
 
                       {/* Courier Partner */}
@@ -707,12 +719,12 @@ const ManualOrders = () => {
                       </td>
 
                       {/* Shipping Charge */}
-                      <td className="px-4 py-3 text-gray-700 min-w-[130px] whitespace-nowrap">
+                      <td className="px-4 py-3 text-gray-700 min-w-[50px] whitespace-nowrap">
                         {formatAmount(order.shippingCharge)}
                       </td>
 
                       {/* Discount */}
-                      <td className="px-4 py-3 text-gray-700 min-w-[120px] whitespace-nowrap">
+                      <td className="px-4 py-3 text-gray-700 min-w-[50px] whitespace-nowrap">
                         {formatAmount(order.discountAmount)}
                       </td>
 

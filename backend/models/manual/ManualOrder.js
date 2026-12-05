@@ -84,6 +84,12 @@ const manualOrderSchema = new mongoose.Schema(
             min: 0,
         },
 
+        executiveName: {
+            type: String,
+
+            trim: true,
+        },
+
         // MARKETPLACE INFORMATION
         marketplaceData: {
             catalogId: String,

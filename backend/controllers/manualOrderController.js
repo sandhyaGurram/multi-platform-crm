@@ -36,6 +36,7 @@ export const createManualOrder = async (req, res) => {
             platform,
             orderId,
             orderDate,
+            executiveName,
             customerName,
             items,
             shippingCharge = 0,
@@ -55,6 +56,8 @@ export const createManualOrder = async (req, res) => {
         if (
             typeof orderId !== "string" ||
             !orderId.trim() ||
+            typeof executiveName !== "string" ||
+            !executiveName.trim() ||
             typeof customerName !== "string" ||
             !customerName.trim() ||
             !orderDate ||
@@ -154,6 +157,7 @@ export const createManualOrder = async (req, res) => {
             platform,
             orderId: orderId.trim(),
             orderDate: parsedOrderDate,
+            executiveName: executiveName.trim(),
             customerName: customerName.trim(),
 
             customerPhone: req.body.customerPhone,
@@ -349,6 +353,21 @@ export const updateManualOrder = async (req, res) => {
             order.customerName = customerName.trim();
         }
 
+
+        // Update executive name
+        if (req.body.executiveName !== undefined) {
+            if (
+                typeof req.body.executiveName !== "string" ||
+                !req.body.executiveName.trim()
+            ) {
+                return res.status(400).json({
+                    message: "Executive name is required",
+                });
+            }
+
+            order.executiveName = req.body.executiveName.trim();
+        }
+
         // Update other text fields
         const textFields = [
             "customerPhone",
@@ -359,6 +378,7 @@ export const updateManualOrder = async (req, res) => {
             "pincode",
             "country",
             "orderStatus",
+            "executiveName",
             "paymentMethod",
             "paymentStatus",
             "courierPartner",

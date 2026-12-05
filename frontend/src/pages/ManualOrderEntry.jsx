@@ -24,7 +24,7 @@ const initialForm = {
 
   paymentMethod: "COD",
   paymentStatus: "Pending",
-
+  executiveName: "",
   courierPartner: "",
   trackingId: "",
   awbNumber: "",
@@ -188,7 +188,7 @@ const ManualOrderEntry = () => {
 
     const orderData = {
       ...form,
-
+      executiveName: form.executiveName.trim(),
       amount: Number(totalAmount.toFixed(2)),
 
       shippingCharge: shipping,

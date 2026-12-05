@@ -5,11 +5,11 @@ const OrderInformation = ({ form, handleChange, readOnlyPlatform = false }) => {
         Order Information
       </h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-5">
         {/* Marketplace */}
         <div>
           <label className="block text-sm font-medium mb-2">
-            Select Marketplace *
+            Select Channel *
           </label>
 
           <select
@@ -81,6 +81,23 @@ const OrderInformation = ({ form, handleChange, readOnlyPlatform = false }) => {
             <option value="Cancelled">Cancelled</option>
             <option value="Returned">Returned</option>
           </select>
+        </div>
+
+        {/* Executive Name */}
+        <div>
+          <label className="block text-sm font-medium mb-2">
+            Executive Name *
+          </label>
+
+          <input
+            type="text"
+            name="executiveName"
+            value={form.executiveName || ""}
+            onChange={handleChange}
+            required
+            placeholder="Enter executive name"
+            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+          />
         </div>
       </div>
     </section>
