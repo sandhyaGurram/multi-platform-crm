@@ -2,7 +2,7 @@ import OrderInformation from "../components/manual-orders/OrderInformation";
 import CustomerInformation from "../components/manual-orders/CustomerInformation";
 import ProductInformation from "../components/manual-orders/ProductInformation";
 import PaymentInformation from "../components/manual-orders/PaymentInformation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   FaPlus,
@@ -11,6 +11,7 @@ import {
   FaTrash,
   FaSyncAlt,
   FaTimes,
+  FaFileExcel,
 } from "react-icons/fa";
 
 import {
@@ -51,6 +52,9 @@ const initialEditForm = {
 
 const ManualOrders = () => {
   const navigate = useNavigate();
+  const fileInputRef = useRef(null);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [importing, setImporting] = useState(false);
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -73,6 +77,10 @@ const ManualOrders = () => {
 
   const [editingItems, setEditingItems] = useState([]);
 
+  const handleFileChange = (e) => {
+    setSelectedFile(e.target.files[0] || null);
+  };
+
   const fetchOrders = async () => {
     try {
       setLoading(true);
@@ -92,6 +100,36 @@ const ManualOrders = () => {
       setError(err.response?.data?.message || "Unable to load manual orders.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleExcelImport = async (e) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    const validExtensions = [".xlsx", ".xls"];
+    const fileExtension = file.name
+      .substring(file.name.lastIndexOf("."))
+      .toLowerCase();
+
+    if (!validExtensions.includes(fileExtension)) {
+      alert("Please upload an Excel file (.xlsx or .xls)");
+      e.target.value = "";
+      return;
+    }
+
+    try {
+      setImporting(true);
+
+      // Excel upload API will be connected in Step 2.
+      // Do not upload until the backend endpoint is implemented.
+    } catch (error) {
+      console.error("Excel import error:", error);
+      alert(error.response?.data?.message || "Excel import failed.");
+    } finally {
+      setImporting(false);
+      e.target.value = "";
     }
   };
 
@@ -423,7 +461,28 @@ const ManualOrders = () => {
           <h2 className="text-2xl font-bold text-gray-800">Manual Orders</h2>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {/* Hidden Excel Input */}
+          <input
+            type="file"
+            ref={excelInputRef}
+            accept=".xlsx,.xls"
+            onChange={handleExcelImport}
+            className="hidden"
+          />
+
+          {/* Import Excel */}
+          <button
+            type="button"
+            onClick={() => excelInputRef.current?.click()}
+            disabled={importing}
+            className="flex items-center gap-2 px-4 py-2.5 border border-green-600 text-green-700 rounded-lg hover:bg-green-50 disabled:opacity-50"
+          >
+            <FaFileExcel />
+            {importing ? "Importing..." : "Import Excel"}
+          </button>
+
+          {/* Refresh */}
           <button
             onClick={fetchOrders}
             disabled={loading}
@@ -433,6 +492,7 @@ const ManualOrders = () => {
             Refresh
           </button>
 
+          {/* Add Manual Order */}
           <button
             onClick={() => navigate("/manual-order-entry")}
             className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#8F1729] text-white hover:bg-[#741322]"
