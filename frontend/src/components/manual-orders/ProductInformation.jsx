@@ -142,7 +142,7 @@ const ProductInformation = ({
 
               <div>
                 <label className="block text-sm font-medium mb-2">
-                  Quantity *
+                  Quantity
                 </label>
 
                 <input
@@ -161,7 +161,7 @@ const ProductInformation = ({
 
               <div>
                 <label className="block text-sm font-medium mb-2">
-                  Unit Price (₹) *
+                  Unit Price (₹)
                 </label>
 
                 <input
@@ -182,7 +182,7 @@ const ProductInformation = ({
               <div className="flex justify-end mt-4">
                 <div className="w-full md:w-[250px]">
                   <label className="block text-sm font-medium mb-2">
-                    Item Total (₹) *
+                    Item Total (₹)
                   </label>
 
                   <input

@@ -75,6 +75,30 @@ export const deleteManualOrder = async (platform, orderId) => {
 
 
 
+// Import Offline orders from Excel
+export const importOfflineOrders = async (file) => {
+    const token = getAuthToken();
+
+    if (!token) {
+        throw new Error("Authentication token not found. Please log in again.");
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await axios.post(
+        `${API_URL}/api/manual-orders/import-excel`,
+        formData,
+        {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        }
+    );
+
+    return response.data;
+};
+
 
 
 

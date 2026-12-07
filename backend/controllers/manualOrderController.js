@@ -12,6 +12,9 @@ import {
     ManualOfflineOrder,
 } from "../models/manual/ManualOrderModels.js";
 
+
+import * as XLSX from "xlsx";
+
 // Platform-to-model mapping
 const platformModels = {
     Shopify: ManualShopifyOrder,
@@ -544,7 +547,274 @@ export const deleteManualOrder = async (req, res) => {
 
 
 
+// Convert Excel date values into JavaScript Date
+const parseExcelDate = (value) => {
+    if (value instanceof Date && !Number.isNaN(value.getTime())) {
+        return value;
+    }
 
+    if (typeof value === "number") {
+        const parsed = XLSX.SSF.parse_date_code(value);
+
+        if (parsed) {
+            return new Date(
+                parsed.y,
+                parsed.m - 1,
+                parsed.d
+            );
+        }
+    }
+
+    if (typeof value === "string" && value.trim()) {
+        const parts = value.trim().split(/[/-]/);
+
+        // Handle DD/MM/YYYY or DD-MM-YYYY
+        if (parts.length === 3 && parts[2].length === 4) {
+            const [day, month, year] = parts.map(Number);
+            const date = new Date(year, month - 1, day);
+
+            if (
+                date.getFullYear() === year &&
+                date.getMonth() === month - 1 &&
+                date.getDate() === day
+            ) {
+                return date;
+            }
+        }
+
+        const date = new Date(value);
+
+        if (!Number.isNaN(date.getTime())) {
+            return date;
+        }
+    }
+
+    return null;
+};
+
+// Convert Excel price values into numbers
+const parseExcelNumber = (value) => {
+    if (typeof value === "number") {
+        return Number.isFinite(value) ? value : null;
+    }
+
+    const parsed = Number(
+        String(value ?? "").replace(/,/g, "").trim()
+    );
+
+    return Number.isFinite(parsed) ? parsed : null;
+};
+
+// IMPORT OFFLINE ORDERS FROM EXCEL
+export const importOfflineOrders = async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({
+                message: "Please select an Excel file",
+            });
+        }
+
+        const workbook = XLSX.read(req.file.buffer, {
+            type: "buffer",
+            cellDates: true,
+        });
+
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+
+        if (!sheet) {
+            return res.status(400).json({
+                message: "Excel sheet is empty",
+            });
+        }
+
+        const rows = XLSX.utils.sheet_to_json(sheet, {
+            header: 1,
+            defval: "",
+            raw: true,
+        });
+
+        if (rows.length < 2) {
+            return res.status(400).json({
+                message: "No order records found in Excel",
+            });
+        }
+
+        const headers = rows[0].map((header) =>
+            String(header).trim().toUpperCase()
+        );
+
+        const column = (name) => headers.indexOf(name);
+
+        const requiredColumns = [
+            "DATE",
+            "ORDER-ID",
+            "EXECUTIVE",
+            "CUSTOMER NAME",
+            "PRODUCTS",
+            "PRICE",
+        ];
+
+        const missingColumns = requiredColumns.filter(
+            (name) => column(name) === -1
+        );
+
+        if (missingColumns.length) {
+            return res.status(400).json({
+                message: "Missing Excel columns",
+                missingColumns,
+            });
+        }
+
+        const getValue = (row, name) => {
+            const index = column(name);
+            return index === -1 ? "" : row[index];
+        };
+
+        let currentDate = null;
+        let imported = 0;
+        let skipped = 0;
+
+        const seenOrderIds = new Set();
+
+        for (const row of rows.slice(1)) {
+            if (!row.some((value) => String(value).trim())) {
+                continue;
+            }
+
+            const dateValue = getValue(row, "DATE");
+
+            if (dateValue !== "") {
+                currentDate = parseExcelDate(dateValue);
+            }
+
+            const orderId = String(
+                getValue(row, "ORDER-ID")
+            ).trim();
+
+            const executiveName = String(
+                getValue(row, "EXECUTIVE")
+            ).trim();
+
+            const customerName = String(
+                getValue(row, "CUSTOMER NAME")
+            ).trim();
+
+            const productName = String(
+                getValue(row, "PRODUCTS")
+            ).trim();
+
+            const price = parseExcelNumber(
+                getValue(row, "PRICE")
+            );
+
+            const shippingCharge =
+                parseExcelNumber(
+                    getValue(row, "Shipping charges")
+                ) ?? 0;
+
+            if (
+                !orderId ||
+                !executiveName ||
+                !customerName ||
+                !productName ||
+                !currentDate ||
+                price === null ||
+                price < 0 ||
+                shippingCharge < 0
+            ) {
+                skipped++;
+                continue;
+            }
+
+            // Avoid duplicate IDs within the same Excel upload
+            if (seenOrderIds.has(orderId)) {
+                skipped++;
+                continue;
+            }
+
+            seenOrderIds.add(orderId);
+
+            // Check duplicates ONLY in Offline collection
+            const existingOrder = await ManualOfflineOrder.findOne({
+                orderId,
+            });
+
+            if (existingOrder) {
+                skipped++;
+                continue;
+            }
+
+            const amount = price + shippingCharge;
+
+            await ManualOfflineOrder.create({
+                platform: "Offline",
+                orderId,
+                executiveName,
+                orderDate: currentDate,
+                customerName,
+
+                customerAddress: String(
+                    getValue(row, "LOCATION") || ""
+                ).trim(),
+
+                customerPhone: String(
+                    getValue(row, "CONTACT") || ""
+                ).trim(),
+
+                items: [
+                    {
+                        productName,
+                        quantity: 1,
+                        unitPrice: price,
+                        itemTotal: price,
+                    },
+                ],
+
+                amount,
+                shippingCharge,
+
+                paymentMethod: String(
+                    getValue(row, "PAYMENT") || ""
+                ).trim(),
+
+                orderStatus: String(
+                    getValue(row, "Delivery Status") || "New"
+                ).trim(),
+
+                awbNumber: String(
+                    getValue(row, "AWB") || ""
+                ).trim(),
+
+                courierPartner: String(
+                    getValue(row, "SERVICE") || ""
+                ).trim(),
+
+                verificationStatus: "pending",
+            });
+
+            imported++;
+        }
+
+        return res.status(200).json({
+            message: "Excel import completed",
+            imported,
+            skipped,
+        });
+
+    } catch (error) {
+        console.error("Offline Excel Import Error:", error);
+
+        if (error.code === 11000) {
+            return res.status(200).json({
+                message: "Import completed with duplicate records skipped",
+            });
+        }
+
+        return res.status(500).json({
+            message: "Unable to import Excel orders",
+        });
+    }
+};
 
 
 

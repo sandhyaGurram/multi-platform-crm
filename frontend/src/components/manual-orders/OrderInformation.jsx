@@ -86,7 +86,7 @@ const OrderInformation = ({ form, handleChange, readOnlyPlatform = false }) => {
         {/* Executive Name */}
         <div>
           <label className="block text-sm font-medium mb-2">
-            Executive Name *
+            Executive Name
           </label>
 
           <input
