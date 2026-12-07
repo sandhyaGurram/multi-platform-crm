@@ -115,6 +115,7 @@ const ManualOrders = () => {
         !searchText ||
         order.orderId?.toLowerCase().includes(searchText) ||
         order.customerName?.toLowerCase().includes(searchText) ||
+        order.executiveName?.toLowerCase().includes(searchText) ||
         order.items?.some((item) =>
           item.productName?.toLowerCase().includes(searchText),
         );
@@ -434,8 +435,16 @@ const ManualOrders = () => {
 
       const result = await importOfflineOrders(selectedFile);
 
+      console.log("COMPLETE IMPORT RESPONSE:", result);
+      console.table(result.details);
+
       alert(
-        `${result.message}\nImported: ${result.imported}\nSkipped: ${result.skipped}`,
+        `Total Rows: ${result.totalRows}\n` +
+          `Imported: ${result.imported}\n` +
+          `Skipped: ${result.skipped}\n\n` +
+          result.details
+            .map((item) => `Row ${item.row}: ${item.reason}`)
+            .join("\n"),
       );
 
       setSelectedFile(null);
