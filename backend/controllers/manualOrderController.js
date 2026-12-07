@@ -610,11 +610,12 @@ const parseExcelNumber = (value) => {
 };
 
 // IMPORT OFFLINE ORDERS FROM EXCEL
+
 export const importOfflineOrders = async (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({
-                message: "Please select an Excel file",
+                message: "Please select an Excel or CSV file",
             });
         }
 
@@ -627,7 +628,7 @@ export const importOfflineOrders = async (req, res) => {
 
         if (!sheet) {
             return res.status(400).json({
-                message: "Excel sheet is empty",
+                message: "First worksheet is empty",
             });
         }
 
@@ -639,10 +640,11 @@ export const importOfflineOrders = async (req, res) => {
 
         if (rows.length < 2) {
             return res.status(400).json({
-                message: "No order records found in Excel",
+                message: "No order records found",
             });
         }
 
+        // Normalize all headers
         const headers = rows[0].map((header) =>
             String(header).trim().toUpperCase()
         );
@@ -675,12 +677,21 @@ export const importOfflineOrders = async (req, res) => {
         };
 
         let currentDate = null;
-        let imported = 0;
-        let skipped = 0;
+
+        const report = {
+            imported: 0,
+            skipped: 0,
+            details: [],
+        };
 
         const seenOrderIds = new Set();
 
-        for (const row of rows.slice(1)) {
+        // Process every non-empty data row
+        for (let i = 1; i < rows.length; i++) {
+            const row = rows[i];
+            const excelRow = i + 1;
+
+            // Ignore completely blank rows
             if (!row.some((value) => String(value).trim())) {
                 continue;
             }
@@ -713,106 +724,156 @@ export const importOfflineOrders = async (req, res) => {
 
             const shippingCharge =
                 parseExcelNumber(
-                    getValue(row, "Shipping charges")
+                    getValue(row, "SHIPPING CHARGES")
                 ) ?? 0;
 
-            if (
-                !orderId ||
-                !executiveName ||
-                !customerName ||
-                !productName ||
-                !currentDate ||
-                price === null ||
-                price < 0 ||
-                shippingCharge < 0
-            ) {
-                skipped++;
+            // Validate required fields
+            let reason = "";
+
+            if (!orderId) {
+                reason = "Missing Order ID";
+            } else if (!executiveName) {
+                reason = "Missing Executive";
+            } else if (!customerName) {
+                reason = "Missing Customer Name";
+            } else if (!productName) {
+                reason = "Missing Product Name";
+            } else if (!currentDate) {
+                reason = "Missing or invalid date (DD/MM/YYYY)";
+            } else if (price === null || price < 0) {
+                reason = "Missing or invalid price";
+            } else if (shippingCharge < 0) {
+                reason = "Invalid shipping charge";
+            }
+
+            if (reason) {
+                report.skipped++;
+                report.details.push({
+                    row: excelRow,
+                    orderId,
+                    status: "Skipped",
+                    reason,
+                });
                 continue;
             }
 
-            // Avoid duplicate IDs within the same Excel upload
+            // Duplicate check within this upload
             if (seenOrderIds.has(orderId)) {
-                skipped++;
+                report.skipped++;
+                report.details.push({
+                    row: excelRow,
+                    orderId,
+                    status: "Skipped",
+                    reason: "Duplicate Order ID in uploaded file",
+                });
                 continue;
             }
 
             seenOrderIds.add(orderId);
 
-            // Check duplicates ONLY in Offline collection
+            // Duplicate check only in Offline collection
             const existingOrder = await ManualOfflineOrder.findOne({
                 orderId,
             });
 
             if (existingOrder) {
-                skipped++;
+                report.skipped++;
+                report.details.push({
+                    row: excelRow,
+                    orderId,
+                    status: "Skipped",
+                    reason: "Order ID already exists in Offline orders",
+                });
                 continue;
             }
 
-            const amount = price + shippingCharge;
+            const paymentMethod = String(
+                getValue(row, "PAYMENT") || ""
+            ).trim().toUpperCase();
 
-            await ManualOfflineOrder.create({
-                platform: "Offline",
-                orderId,
-                executiveName,
-                orderDate: currentDate,
-                customerName,
+            const paymentStatus =
+                paymentMethod === "PREPAID" ? "Paid" :
+                    paymentMethod === "COD" ? "Pending" : "";
 
-                customerAddress: String(
-                    getValue(row, "LOCATION") || ""
-                ).trim(),
+            try {
+                await ManualOfflineOrder.create({
+                    platform: "Offline",
+                    orderId,
+                    executiveName,
+                    orderDate: currentDate,
+                    customerName,
 
-                customerPhone: String(
-                    getValue(row, "CONTACT") || ""
-                ).trim(),
+                    customerAddress: String(
+                        getValue(row, "LOCATION") || ""
+                    ).trim(),
 
-                items: [
-                    {
-                        productName,
-                        quantity: 1,
-                        unitPrice: price,
-                        itemTotal: price,
-                    },
-                ],
+                    customerPhone: String(
+                        getValue(row, "CONTACT") || ""
+                    ).trim(),
 
-                amount,
-                shippingCharge,
+                    items: [
+                        {
+                            productName,
+                            quantity: 1,
+                            unitPrice: price,
+                            itemTotal: price,
+                        },
+                    ],
 
-                paymentMethod: String(
-                    getValue(row, "PAYMENT") || ""
-                ).trim(),
+                    amount: price + shippingCharge,
+                    shippingCharge,
 
-                orderStatus: String(
-                    getValue(row, "Delivery Status") || "New"
-                ).trim(),
+                    paymentMethod,
+                    paymentStatus,
 
-                awbNumber: String(
-                    getValue(row, "AWB") || ""
-                ).trim(),
+                    // Keep order status empty
+                    orderStatus: "",
 
-                courierPartner: String(
-                    getValue(row, "SERVICE") || ""
-                ).trim(),
+                    awbNumber: String(
+                        getValue(row, "AWB") || ""
+                    ).trim(),
 
-                verificationStatus: "pending",
-            });
+                    courierPartner: String(
+                        getValue(row, "SERVICE") || ""
+                    ).trim(),
 
-            imported++;
+                    verificationStatus: "pending",
+                });
+
+                report.imported++;
+
+                report.details.push({
+                    row: excelRow,
+                    orderId,
+                    status: "Imported",
+                    reason: "Successfully imported",
+                });
+
+            } catch (error) {
+                report.skipped++;
+
+                report.details.push({
+                    row: excelRow,
+                    orderId,
+                    status: "Skipped",
+                    reason:
+                        error.code === 11000
+                            ? "Duplicate Order ID in Offline orders"
+                            : error.message,
+                });
+            }
         }
 
         return res.status(200).json({
             message: "Excel import completed",
-            imported,
-            skipped,
+            totalRows: report.imported + report.skipped,
+            imported: report.imported,
+            skipped: report.skipped,
+            details: report.details,
         });
 
     } catch (error) {
         console.error("Offline Excel Import Error:", error);
-
-        if (error.code === 11000) {
-            return res.status(200).json({
-                message: "Import completed with duplicate records skipped",
-            });
-        }
 
         return res.status(500).json({
             message: "Unable to import Excel orders",
