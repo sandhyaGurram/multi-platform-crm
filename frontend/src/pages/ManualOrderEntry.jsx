@@ -11,7 +11,7 @@ const initialForm = {
   platform: "Shopify",
   orderId: "",
   orderDate: new Date().toLocaleDateString("en-CA"),
-  orderStatus: "New",
+  orderStatus: "",
 
   customerName: "",
   customerPhone: "",
