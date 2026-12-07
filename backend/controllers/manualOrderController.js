@@ -548,49 +548,53 @@ export const deleteManualOrder = async (req, res) => {
 
 
 // Convert Excel date values into JavaScript Date
+
 const parseExcelDate = (value) => {
-    if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    if (!value) return null;
+
+    if (value instanceof Date && !isNaN(value.getTime())) {
         return value;
     }
 
     if (typeof value === "number") {
         const parsed = XLSX.SSF.parse_date_code(value);
 
-        if (parsed) {
-            return new Date(
-                parsed.y,
-                parsed.m - 1,
-                parsed.d
-            );
-        }
+        if (!parsed) return null;
+
+        return new Date(
+            parsed.y,
+            parsed.m - 1,
+            parsed.d
+        );
     }
 
-    if (typeof value === "string" && value.trim()) {
-        const parts = value.trim().split(/[/-]/);
+    const dateString = String(value).trim();
 
-        // Handle DD/MM/YYYY or DD-MM-YYYY
-        if (parts.length === 3 && parts[2].length === 4) {
-            const [day, month, year] = parts.map(Number);
-            const date = new Date(year, month - 1, day);
+    const match = dateString.match(
+        /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/
+    );
 
-            if (
-                date.getFullYear() === year &&
-                date.getMonth() === month - 1 &&
-                date.getDate() === day
-            ) {
-                return date;
-            }
+    if (match) {
+        const day = Number(match[1]);
+        const month = Number(match[2]);
+        const year = Number(match[3]);
+
+        const date = new Date(year, month - 1, day);
+
+        if (
+            date.getFullYear() !== year ||
+            date.getMonth() !== month - 1 ||
+            date.getDate() !== day
+        ) {
+            return null;
         }
 
-        const date = new Date(value);
-
-        if (!Number.isNaN(date.getTime())) {
-            return date;
-        }
+        return date;
     }
 
     return null;
 };
+
 
 // Convert Excel price values into numbers
 const parseExcelNumber = (value) => {
