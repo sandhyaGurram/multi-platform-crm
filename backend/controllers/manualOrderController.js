@@ -213,30 +213,17 @@ export const createManualOrder = async (req, res) => {
 
 // GET MANUAL ORDERS
 
-// GET MANUAL ORDERS
 export const getManualOrders = async (req, res) => {
     try {
         const { platform } = req.query;
 
-        // Fetch only manual orders from all manual collections
-        const results = await Promise.all(
-            Object.values(platformModels).map((OrderModel) =>
-                OrderModel.find(
-                    platform
-                        ? { platform: platform }
-                        : {}
-                )
-                    .sort({ createdAt: -1 })
-                    .lean()
-            )
-        );
+        const filter = platform
+            ? { platform: platform }
+            : {};
 
-        const orders = results
-            .flat()
-            .sort(
-                (a, b) =>
-                    new Date(b.createdAt) - new Date(a.createdAt)
-            );
+        const orders = await ManualOfflineOrder.find(filter)
+            .sort({ createdAt: -1 })
+            .lean();
 
         return res.status(200).json({
             count: orders.length,
