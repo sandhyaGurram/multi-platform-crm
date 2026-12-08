@@ -212,34 +212,20 @@ export const createManualOrder = async (req, res) => {
 };
 
 // GET MANUAL ORDERS
+
+// GET MANUAL ORDERS
 export const getManualOrders = async (req, res) => {
     try {
         const { platform } = req.query;
 
-        // Fetch selected marketplace
-        if (platform) {
-            const OrderModel = platformModels[platform];
-
-            if (!OrderModel) {
-                return res.status(400).json({
-                    message: "Invalid marketplace platform",
-                });
-            }
-
-            const orders = await OrderModel.find()
-                .sort({ createdAt: -1 })
-                .lean();
-
-            return res.status(200).json({
-                count: orders.length,
-                orders,
-            });
-        }
-
-        // Fetch all six marketplace collections
+        // Fetch only manual orders from all manual collections
         const results = await Promise.all(
             Object.values(platformModels).map((OrderModel) =>
-                OrderModel.find()
+                OrderModel.find(
+                    platform
+                        ? { platform: platform }
+                        : {}
+                )
                     .sort({ createdAt: -1 })
                     .lean()
             )
@@ -265,6 +251,7 @@ export const getManualOrders = async (req, res) => {
         });
     }
 };
+
 
 // UPDATE MANUAL ORDER
 export const updateManualOrder = async (req, res) => {
@@ -799,7 +786,7 @@ export const importOfflineOrders = async (req, res) => {
             seenOrderIds.add(orderId);
 
             // Duplicate check only in Offline collection
-            const existingOrder = await ManualOfflineOrder.findOne({
+            const existingOrder = await OrderModel.findOne({
                 orderId,
             });
 
