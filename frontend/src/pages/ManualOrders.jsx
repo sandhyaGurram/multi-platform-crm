@@ -202,7 +202,7 @@ const ManualOrders = () => {
       orderDate: order.orderDate
         ? new Date(order.orderDate).toLocaleDateString("en-CA")
         : "",
-      orderStatus: order.orderStatus || "New",
+      orderStatus: order.orderStatus || "",
 
       customerName: order.customerName || "",
       customerPhone: order.customerPhone || "",
@@ -755,8 +755,8 @@ const ManualOrders = () => {
                       </td>
 
                       {/* Payment Method + Status */}
-                      <td className="px-2 py-2 min-w-[100px]">
-                        <div className="flex flex-col items-start gap-2">
+                      <td className="px-2 py-2 min-w-[110px]">
+                        <div className="flex  items-start gap-2">
                           <span className="text-sm font-medium text-gray-800">
                             {order.paymentMethod || "-"}
                           </span>
@@ -773,13 +773,15 @@ const ManualOrders = () => {
 
                       {/* Order Status */}
                       <td className="px-2 py-2 min-w-[80px]">
-                        <span
-                          className={`inline-block px-2 py-1 rounded-md text-xs ${getStatusClass(
-                            order.orderStatus,
-                          )}`}
-                        >
-                          {order.orderStatus || "Pending"}
-                        </span>
+                        {order.orderStatus && (
+                          <span
+                            className={`inline-block px-2 py-1 rounded-md text-xs ${getStatusClass(
+                              order.orderStatus,
+                            )}`}
+                          >
+                            {order.orderStatus}
+                          </span>
+                        )}
                       </td>
 
                       {/* Last Updated */}

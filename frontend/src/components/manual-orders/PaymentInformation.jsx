@@ -18,7 +18,7 @@ const PaymentInformation = ({ form, handleChange }) => {
             value={form.paymentMethod}
             onChange={handleChange}
             required
-            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-2 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="COD">COD</option>
             <option value="Prepaid">Prepaid</option>
@@ -27,15 +27,13 @@ const PaymentInformation = ({ form, handleChange }) => {
 
         {/* Payment Status */}
         <div>
-          <label className="block text-sm font-medium mb-2">
-            Payment Status *
-          </label>
+          <label className="block text-sm mb-2">Payment Status *</label>
           <select
             name="paymentStatus"
             value={form.paymentStatus}
             onChange={handleChange}
             required
-            className="w-full h-8 px-3 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-8 px-2 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="Pending">Pending</option>
             <option value="Paid">Paid</option>

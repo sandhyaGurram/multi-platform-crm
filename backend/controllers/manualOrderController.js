@@ -645,24 +645,39 @@ export const importOfflineOrders = async (req, res) => {
         }
 
         // Normalize all headers
-        const headers = rows[0].map((header) =>
-            String(header).trim().toUpperCase()
-        );
 
-        const column = (name) => headers.indexOf(name);
+        // Normalize Excel headings
+        const normalizeHeader = (value) =>
+            String(value ?? "")
+                .trim()
+                .toUpperCase()
+                .replace(/[\s_-]+/g, "");
+
+        const headers = rows[0].map(normalizeHeader);
+
+        // Find a column using one or more accepted heading names
+        const column = (...names) => {
+            const acceptedNames = names.map(normalizeHeader);
+
+            return headers.findIndex((header) =>
+                acceptedNames.includes(header)
+            );
+        };
+
+
 
         const requiredColumns = [
-            "DATE",
-            "ORDER-ID",
-            "EXECUTIVE",
-            "CUSTOMER NAME",
-            "PRODUCTS",
-            "PRICE",
+            { label: "DATE", aliases: ["DATE"] },
+            { label: "ORDER ID", aliases: ["ORDER-ID", "Order ID"] },
+
+            { label: "CUSTOMER NAME", aliases: ["CUSTOMER NAME", "Customer Name"] },
+            { label: "PRODUCTS", aliases: ["PRODUCTS", "PRODUCT"] },
+            { label: "PRICE", aliases: ["PRICE"] },
         ];
 
-        const missingColumns = requiredColumns.filter(
-            (name) => column(name) === -1
-        );
+        const missingColumns = requiredColumns
+            .filter((item) => column(...item.aliases) === -1)
+            .map((item) => item.label);
 
         if (missingColumns.length) {
             return res.status(400).json({
@@ -671,8 +686,9 @@ export const importOfflineOrders = async (req, res) => {
             });
         }
 
-        const getValue = (row, name) => {
-            const index = column(name);
+
+        const getValue = (row, ...names) => {
+            const index = column(...names);
             return index === -1 ? "" : row[index];
         };
 
@@ -703,19 +719,32 @@ export const importOfflineOrders = async (req, res) => {
             }
 
             const orderId = String(
-                getValue(row, "ORDER-ID")
+                getValue(row, "ORDER-ID", "Order ID")
             ).trim();
 
             const executiveName = String(
-                getValue(row, "EXECUTIVE")
+                getValue(row, "EXECUTIVE", "Executive")
             ).trim();
+
+            const excelChannel = String(
+                getValue(row, "Channel", "Platform") || ""
+            ).trim().toUpperCase();
+
+            const platformMap = {
+                WEBSITE: "Shopify",
+                MYNTRA: "Myntra",
+                FLIPKART: "Flipkart",
+                "AMAZON FBA": "FBA",
+            };
+
+            const platform = platformMap[excelChannel] || excelChannel || "Offline";
 
             const customerName = String(
                 getValue(row, "CUSTOMER NAME")
             ).trim();
 
             const productName = String(
-                getValue(row, "PRODUCTS")
+                getValue(row, "PRODUCTS", "Product")
             ).trim();
 
             const price = parseExcelNumber(
@@ -732,8 +761,6 @@ export const importOfflineOrders = async (req, res) => {
 
             if (!orderId) {
                 reason = "Missing Order ID";
-            } else if (!executiveName) {
-                reason = "Missing Executive";
             } else if (!customerName) {
                 reason = "Missing Customer Name";
             } else if (!productName) {
@@ -797,7 +824,7 @@ export const importOfflineOrders = async (req, res) => {
 
             try {
                 await ManualOfflineOrder.create({
-                    platform: "Offline",
+                    platform: platform,
                     orderId,
                     executiveName,
                     orderDate: currentDate,
