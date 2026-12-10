@@ -20,7 +20,7 @@ import meeshoRoutes from "./routes/meeshoRoutes.js";
 import zohoRoutes from "./routes/zohoRoutes.js";
 import myntraRoutes from "./routes/myntraRoutes.js";
 import manualOrderRoutes from "./routes/manualOrderRoutes.js";
-
+import myntraAuthRoutes from "./routes/myntraAuthRoutes.js";
 // import { fetchShopifyOrders } from "./services/shopifyService.js";
 
 
@@ -80,6 +80,8 @@ app.use("/api/meesho", meeshoRoutes);
 app.use("/api/zoho", zohoRoutes);
 
 app.use("/api/myntra", myntraRoutes);
+
+app.use("/api/myntra-auth", myntraAuthRoutes);
 
 app.use("/api/manual-orders", manualOrderRoutes);
 
