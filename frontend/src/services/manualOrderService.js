@@ -67,7 +67,6 @@ export const deleteManualOrder = async (platform, orderId) => {
         `${API_URL}/api/manual-orders/${encodeURIComponent(platform)}/${orderId}`,
         { headers: getHeaders() }
     );
-
     return response.data;
 };
 

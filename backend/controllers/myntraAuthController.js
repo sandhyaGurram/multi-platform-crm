@@ -25,19 +25,19 @@ export const testMyntraAuthentication = async (req, res) => {
         });
 
     } catch (error) {
-        console.error(
-            "Myntra authentication error:",
-            error.response?.status,
-            error.response?.data?.message || error.message
-        );
+        console.error("========== MYNTRA AUTH ERROR ==========");
+        console.error("Message:", error.message);
+        console.error("HTTP Status:", error.response?.status);
+        console.error("Response Data:", error.response?.data);
+        console.error("Error Code:", error.code);
+        console.error("=======================================");
 
         return res.status(500).json({
             success: false,
             message: "Myntra authentication failed",
             status: error.response?.status || null,
-            error:
-                error.response?.data?.message ||
-                "Check backend logs and Myntra API configuration",
+            errorCode: error.code || null,
+            error: error.response?.data || error.message,
         });
     }
 };
