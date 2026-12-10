@@ -7,7 +7,7 @@ const manualOrderSchema = new mongoose.Schema(
             type: String,
             required: true,
             trim: true,
-            index: true,
+
         },
 
         platform: {
@@ -19,13 +19,17 @@ const manualOrderSchema = new mongoose.Schema(
             type: Number,
             required: true,
             min: 0,
+            default: 0,
         },
 
         // CUSTOMER DETAILS
         customerName: {
             type: String,
-            required: true,
+            trim: true,
         },
+
+        paymentReceivedDate: Date,
+        lastUpdated: String,
 
         customerPhone: String,
         customerEmail: String,

@@ -19,9 +19,9 @@ export const fetchShopifyProducts = async () => {
     let hasNextPage = true;
     let cursor = null;
 
-    console.log("====================================");
-    console.log("STARTING SHOPIFY PRODUCT SYNC");
-    console.log("====================================");
+    // console.log("====================================");
+    // console.log("STARTING SHOPIFY PRODUCT SYNC");
+    // console.log("====================================");
 
     // ==========================================
     // 1. FETCH ALL SHOPIFY PRODUCTS
@@ -270,9 +270,9 @@ export const fetchShopifyProducts = async () => {
 
             updatedCount++;
 
-            console.log(
-              `UPDATED: ${product.title} | Variant: ${variant.title} | SKU: ${sku}`
-            );
+            // console.log(
+            //   `UPDATED: ${product.title} | Variant: ${variant.title} | SKU: ${sku}`
+            // );
 
           } else {
             // ======================================

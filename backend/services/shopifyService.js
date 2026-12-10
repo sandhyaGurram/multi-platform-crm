@@ -13,9 +13,9 @@ export const fetchShopifyOrders = async () => {
     let pageNumber = 1;
 
     while (url) {
-      console.log("====================================");
-      console.log(`Fetching Shopify Orders - Page ${pageNumber}`);
-      console.log("====================================");
+      // console.log("====================================");
+      // console.log(`Fetching Shopify Orders - Page ${pageNumber}`);
+      // console.log("====================================");
 
       const response = await axios.get(url, {
         headers: {
@@ -68,11 +68,11 @@ export const fetchShopifyOrders = async () => {
       pageNumber++;
     }
 
-    console.log("====================================");
-    console.log(
-      `TOTAL SHOPIFY ORDERS FETCHED: ${allShopifyOrders.length}`
-    );
-    console.log("====================================");
+    // console.log("====================================");
+    // console.log(
+    //   `TOTAL SHOPIFY ORDERS FETCHED: ${allShopifyOrders.length}`
+    // );
+    // console.log("====================================");
 
     // =========================================
     // SAVE ALL ORDERS TO MONGODB
@@ -238,7 +238,7 @@ export const fetchShopifyOrders = async () => {
         }
       );
 
-      console.log(`${order.name} synced to MongoDB`);
+      // console.log(`${order.name} synced to MongoDB`);
     }
 
     console.log("====================================");
