@@ -19,6 +19,8 @@ import ZohoSheet from "../pages/ZohoSheet";
 import ManualOrderEntry from "../pages/ManualOrderEntry";
 import ManualOrders from "../pages/ManualOrders";
 
+import MyntraOrders from "../pages/MyntraOrders";
+
 const AppRoutes = () => {
   return (
     <BrowserRouter>
@@ -78,6 +80,8 @@ const AppRoutes = () => {
           />
 
           <Route path="orders/meesho" element={<Orders platform="Meesho" />} />
+
+          <Route path="orders/myntra" element={<MyntraOrders />} />
 
           <Route
             path="orders/deposite"
