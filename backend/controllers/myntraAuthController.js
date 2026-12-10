@@ -41,3 +41,13 @@ export const testMyntraAuthentication = async (req, res) => {
         });
     }
 };
+
+
+export const checkMyntraConfig = async (req, res) => {
+    return res.status(200).json({
+        success: true,
+        baseUrlConfigured: Boolean(process.env.MYNTRA_BASE_URL),
+        merchantIdConfigured: Boolean(process.env.MYNTRA_MERCHANT_ID),
+        secretKeyConfigured: Boolean(process.env.MYNTRA_SECRET_KEY),
+    });
+};

@@ -35,9 +35,9 @@ export const fetchShopifyOrders = async () => {
 
       const shopifyOrders = response.data.orders || [];
 
-      console.log(
-        `Page ${pageNumber}: Fetched ${shopifyOrders.length} orders`
-      );
+      // console.log(
+      //   `Page ${pageNumber}: Fetched ${shopifyOrders.length} orders`
+      // );
 
       allShopifyOrders.push(...shopifyOrders);
 
