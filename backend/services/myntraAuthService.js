@@ -26,3 +26,30 @@ export const generateMyntraToken = async () => {
 
     return response.data;
 };
+
+
+
+
+
+
+export const checkMyntraConnection = async () => {
+    const url = process.env.MYNTRA_BASE_URL;
+
+    try {
+        const response = await axios.get(url, {
+            timeout: 15000,
+            validateStatus: () => true,
+        });
+
+        return {
+            reachable: true,
+            status: response.status,
+        };
+    } catch (error) {
+        return {
+            reachable: false,
+            errorCode: error.code || null,
+            message: error.message,
+        };
+    }
+};
