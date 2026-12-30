@@ -7,7 +7,7 @@ import PlatformConnection from "../models/PlatformConnection.js";
 const BASE_URL =
     process.env.MYNTRA_BASE_URL || "https://api-integration.myntra.com";
 
-const JOB_ID = "8355742";
+const JOB_ID = "8356143";
 
 const delay = (ms) =>
     new Promise((resolve) => setTimeout(resolve, ms));

@@ -12,7 +12,10 @@ const runTest = async () => {
 
         console.log("MongoDB connected");
 
-        const result = await syncMyntraOrders();
+        const result = await syncMyntraOrders({
+            fromDate: "2026-12-01",
+            toDate: "2026-12-29",
+        });
 
         console.log("\n========== MYNTRA SYNC RESULT ==========");
         console.log(result);
